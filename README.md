@@ -36,3 +36,4 @@ The SVG lens needs `backdrop-filter: url(#…)`, which works in Chromium browser
 - `app.js` — controls, wallpapers and demos.
 - `assets/wallpapers/` — three SVG wallpapers (aurora, ocean, neon).
 - `assets/fonts/InterVariable.woff2` — Inter variable font (SIL Open Font License).
+- `favicon.svg` — page icon.

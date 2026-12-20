@@ -1,10 +1,10 @@
-/* Liquid Glass · Web Lab
-   Lens engine: builds a displacement map for each [data-glass] element and
-   feeds it to an SVG filter used as a backdrop-filter. */
+/* Liquid Glass · Web Lab — page controls and demos
+   Uses window.Lens (lens.js) for all glass rendering. */
 (function () {
   "use strict";
 
-  var SVG_NS = "http://www.w3.org/2000/svg";
+  var Lens = window.Lens;
+  var params = Lens.params;
   var root = document.documentElement;
   var body = document.body;
 
@@ -12,267 +12,23 @@
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
   function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
 
-  /* ============================================================
-     Lens engine
-     ============================================================ */
-
-  var Lens = (function () {
-    var defs = $("lg-defs");
-    var items = new Map();
-    var mapCache = new Map();
-    var pending = new Set();
-    var rafId = 0;
-    var nextId = 1;
-
-    var ua = navigator.userAgent || "";
-    var isChromium = /Chrome|Chromium|Edg\//.test(ua) && !/Firefox/.test(ua);
-    var supported = false;
-    try {
-      supported = isChromium && !!window.CSS && CSS.supports("backdrop-filter", "url(#lg-x)");
-    } catch (e) { supported = false; }
-
-    var params = { thickness: 1, lens: 1, chroma: 0.07, magnify: 0.02 };
-
-    var VARIANTS = {
-      regular: { blur: 3, sat: 1.6, bevel: 1 },
-      clear: { blur: 0.4, sat: 1.12, bevel: 1.1 },
-      tinted: { blur: 2.5, sat: 1.5, bevel: 1 },
-      prominent: { opaque: true }
-    };
-
-    function svgEl(name, attrs) {
-      var node = document.createElementNS(SVG_NS, name);
-      if (attrs) {
-        for (var k in attrs) node.setAttribute(k, attrs[k]);
-      }
-      return node;
-    }
-
-    function satMatrix(s) {
-      var m = [
-        0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s,
-        0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s,
-        0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s
-      ].map(function (v) { return v.toFixed(4); });
-      return m[0] + " " + m[1] + " " + m[2] + " 0 0  " +
-             m[3] + " " + m[4] + " " + m[5] + " 0 0  " +
-             m[6] + " " + m[7] + " " + m[8] + " 0 0  0 0 0 1 0";
-    }
-
-    var CH_R = "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0";
-    var CH_G = "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0";
-    var CH_B = "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0";
-
-    function register(el) {
-      if (!supported || items.has(el)) return;
-      var id = "lg-" + (nextId++);
-      var filter = svgEl("filter", {
-        id: id, x: "0", y: "0", width: "0", height: "0",
-        filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse",
-        "color-interpolation-filters": "sRGB"
-      });
-      var blur = svgEl("feGaussianBlur", { "in": "SourceGraphic", stdDeviation: "3", result: "soft" });
-      var sat = svgEl("feColorMatrix", { "in": "soft", type: "matrix", values: satMatrix(1.6), result: "src" });
-      var img = svgEl("feImage", { x: "0", y: "0", width: "0", height: "0", preserveAspectRatio: "none", result: "map" });
-      var dR = svgEl("feDisplacementMap", { "in": "src", in2: "map", scale: "10", xChannelSelector: "R", yChannelSelector: "G", result: "dR" });
-      var dG = svgEl("feDisplacementMap", { "in": "src", in2: "map", scale: "10", xChannelSelector: "R", yChannelSelector: "G", result: "dG" });
-      var dB = svgEl("feDisplacementMap", { "in": "src", in2: "map", scale: "10", xChannelSelector: "R", yChannelSelector: "G", result: "dB" });
-      var mR = svgEl("feColorMatrix", { "in": "dR", type: "matrix", values: CH_R, result: "chR" });
-      var mG = svgEl("feColorMatrix", { "in": "dG", type: "matrix", values: CH_G, result: "chG" });
-      var mB = svgEl("feColorMatrix", { "in": "dB", type: "matrix", values: CH_B, result: "chB" });
-      var b1 = svgEl("feBlend", { "in": "chR", in2: "chG", mode: "screen", result: "rg" });
-      var b2 = svgEl("feBlend", { "in": "rg", in2: "chB", mode: "screen" });
-      [blur, sat, img, dR, dG, dB, mR, mG, mB, b1, b2].forEach(function (n) { filter.appendChild(n); });
-      defs.appendChild(filter);
-
-      items.set(el, {
-        el: el, id: id, filter: filter, blur: blur, sat: sat, img: img,
-        dR: dR, dG: dG, dB: dB, lastSig: ""
-      });
-    }
-
-    function getMap(w, h, r, bevel, M, mag, Rng) {
-      var key = [w, h, r.toFixed(2), bevel.toFixed(2), M.toFixed(2), mag.toFixed(4)].join("|");
-      var hit = mapCache.get(key);
-      if (hit) return hit;
-
-      var res = clamp(Math.sqrt(120000 / Math.max(w * h, 1)), 0.25, 1);
-      var mw = Math.max(2, Math.round(w * res));
-      var mh = Math.max(2, Math.round(h * res));
-      var sx = w / mw, sy = h / mh;
-      var canvas = document.createElement("canvas");
-      canvas.width = mw;
-      canvas.height = mh;
-      var ctx = canvas.getContext("2d");
-      var img = ctx.createImageData(mw, mh);
-      var data = img.data;
-
-      var hw = w / 2, hh = h / 2, ix = hw - r, iy = hh - r;
-      function sdf(x, y) {
-        var qx = Math.abs(x - hw) - ix;
-        var qy = Math.abs(y - hh) - iy;
-        var ax = qx > 0 ? qx : 0;
-        var ay = qy > 0 ? qy : 0;
-        return Math.sqrt(ax * ax + ay * ay) + Math.min(Math.max(qx, qy), 0) - r;
-      }
-
-      var eps = 0.6;
-      var inv = 127.5 / (Rng || 1);
-      var o = 0;
-      for (var j = 0; j < mh; j++) {
-        var py = (j + 0.5) * sy;
-        for (var i = 0; i < mw; i++, o += 4) {
-          var px = (i + 0.5) * sx;
-          var inside = -sdf(px, py);
-          var dx = 0, dy = 0;
-          if (inside > 0) {
-            dx = -(px - hw) * mag;
-            dy = -(py - hh) * mag;
-            if (inside < bevel) {
-              var gx = sdf(px + eps, py) - sdf(px - eps, py);
-              var gy = sdf(px, py + eps) - sdf(px, py - eps);
-              var gl = Math.sqrt(gx * gx + gy * gy) || 1;
-              var t = 1 - inside / bevel;
-              var f = t * t;
-              dx -= (gx / gl) * M * f;
-              dy -= (gy / gl) * M * f;
-            }
-          }
-          data[o] = 127.5 + dx * inv;
-          data[o + 1] = 127.5 + dy * inv;
-          data[o + 2] = 128;
-          data[o + 3] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      var url = canvas.toDataURL("image/png");
-      if (mapCache.size > 240) mapCache.clear();
-      mapCache.set(key, url);
-      return url;
-    }
-
-    function paint(el) {
-      var item = items.get(el);
-      if (!item) return;
-      var w = el.offsetWidth, h = el.offsetHeight;
-      if (w < 4 || h < 4) return;
-
-      var variant = VARIANTS[el.dataset.glass] || VARIANTS.regular;
-      if (variant.opaque) {
-        if (item.lastSig !== "opaque") {
-          item.lastSig = "opaque";
-          item.filter.setAttribute("width", "0");
-          item.filter.setAttribute("height", "0");
-          el.style.webkitBackdropFilter = "none";
-          el.style.backdropFilter = "none";
-        }
-        return;
-      }
-
-      var cs = getComputedStyle(el);
-      var rRaw = cs.borderTopLeftRadius || "0px";
-      var r = parseFloat(rRaw) || 0;
-      if (rRaw.indexOf("%") !== -1) r = (r / 100) * Math.min(w, h);
-      r = clamp(r, 0, Math.min(w, h) / 2);
-
-      var baseBevel = clamp(Math.min(w, h) * 0.30, 7, 32);
-      var bevel = baseBevel * params.thickness * variant.bevel;
-      bevel = Math.min(bevel, Math.min(w, h) * 0.46);
-      var M = bevel * 0.82 * params.lens;
-      var blur = Math.max(0.01, variant.blur);
-      var mag = params.magnify;
-
-      var sig = [w, h, r, bevel, M, mag, blur, variant.sat, params.chroma].map(function (v) {
-        return typeof v === "number" ? v.toFixed(3) : v;
-      }).join("|");
-      if (sig === item.lastSig) return;
-      item.lastSig = sig;
-
-      var Rng = M + Math.hypot(w / 2, h / 2) * mag;
-      var url = getMap(w, h, r, bevel, M, mag, Rng);
-
-      item.filter.setAttribute("width", w);
-      item.filter.setAttribute("height", h);
-      item.blur.setAttribute("stdDeviation", blur.toFixed(2));
-      item.sat.setAttribute("values", satMatrix(variant.sat));
-      item.img.setAttribute("href", url);
-      item.img.setAttribute("width", w);
-      item.img.setAttribute("height", h);
-      var sG = 2 * Rng;
-      item.dR.setAttribute("scale", (sG * (1 + params.chroma)).toFixed(2));
-      item.dG.setAttribute("scale", sG.toFixed(2));
-      item.dB.setAttribute("scale", (sG * (1 - params.chroma)).toFixed(2));
-
-      var bf = "url(#" + item.id + ")";
-      el.style.webkitBackdropFilter = bf;
-      el.style.backdropFilter = bf;
-    }
-
-    function flush() {
-      rafId = 0;
-      pending.forEach(function (el) { paint(el); });
-      pending.clear();
-    }
-
-    function schedule(el) {
-      pending.add(el);
-      if (!rafId) rafId = requestAnimationFrame(flush);
-    }
-
-    function paintAll() {
-      items.forEach(function (item, el) {
-        if (item.visible !== false) schedule(el);
-      });
-    }
-
-    var ro = ("ResizeObserver" in window) ? new ResizeObserver(function (entries) {
-      entries.forEach(function (entry) { schedule(entry.target); });
-    }) : null;
-
-    var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var item = items.get(entry.target);
-        if (!item) return;
-        item.visible = entry.isIntersecting;
-        if (entry.isIntersecting) schedule(entry.target);
-      });
-    }, { rootMargin: "240px 0px" }) : null;
-
-    function scan() {
-      if (!supported) {
-        body.classList.add("no-lens");
-        return;
-      }
-      $$("[data-glass]").forEach(function (el) {
-        if (items.has(el)) return;
-        register(el);
-        if (ro) ro.observe(el);
-        if (io) io.observe(el);
-        paint(el);
-      });
-    }
-
-    return {
-      supported: supported,
-      params: params,
-      scan: scan,
-      paint: paint,
-      paintAll: paintAll,
-      schedule: schedule
-    };
-  })();
-
-  /* ============================================================
-     Controls, wallpapers, demos
-     ============================================================ */
-
-  var params = Lens.params;
+  /* Fallback notice + disabled sliders when the lens cannot run */
+  if (!Lens.supported) {
+    var note = $("fallbackNote");
+    if (note) note.hidden = false;
+    ["thickness", "lens", "chroma", "magnify"].forEach(function (id) {
+      var input = $(id);
+      if (!input) return;
+      input.disabled = true;
+      var label = input.closest(".ctl");
+      if (label) label.classList.add("is-disabled");
+    });
+  }
 
   /* Wallpaper */
   var walls = $$(".wall");
   var wallChips = $$("#wallChips .chip");
   function setWall(name) {
-    body.dataset.wall = name;
     walls.forEach(function (w) { w.classList.toggle("is-active", w.dataset.wall === name); });
     wallChips.forEach(function (c) {
       var on = c.dataset.wall === name;
@@ -346,16 +102,16 @@
   /* Segmented control */
   var seg = $("segmented");
   var thumb = $("segThumb");
-  var segBtns = $$("button[role=tab]", seg);
+  var segBtns = $$("button", seg);
   function moveThumb(btn) {
     thumb.style.width = btn.offsetWidth + "px";
     thumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
   }
   segBtns.forEach(function (b) {
     b.addEventListener("click", function () {
-      segBtns.forEach(function (o) { o.classList.remove("is-active"); o.setAttribute("aria-selected", "false"); });
+      segBtns.forEach(function (o) { o.classList.remove("is-active"); o.setAttribute("aria-pressed", "false"); });
       b.classList.add("is-active");
-      b.setAttribute("aria-selected", "true");
+      b.setAttribute("aria-pressed", "true");
       moveThumb(b);
     });
   });
@@ -364,9 +120,9 @@
     moveThumb(active);
   }
 
-  /* Glass slider */
+  /* Glass slider — initial value comes from the markup */
   var gTrack = $("gTrack"), gFill = $("gFill"), gThumb = $("gThumb"), slideOut = $("slideOut");
-  var slideVal = 40;
+  var slideVal = clamp(Number(gTrack.getAttribute("aria-valuenow")) || 40, 0, 100);
   function setSlide(v) {
     slideVal = clamp(Math.round(v), 0, 100);
     gFill.style.width = slideVal + "%";
@@ -403,17 +159,8 @@
     setSlide(next);
   });
 
-  /* Morphing search */
+  /* Morphing search: ResizeObserver in lens.js rebuilds the map as the width changes */
   var morph = $("morphSearch"), morphToggle = $("morphToggle"), morphInput = $("morphInput"), morphClose = $("morphClose");
-  var morphRaf = 0;
-  function morphLoop(ms) {
-    cancelAnimationFrame(morphRaf);
-    var t0 = performance.now();
-    (function step() {
-      Lens.paint(morph);
-      if (performance.now() - t0 < ms) morphRaf = requestAnimationFrame(step);
-    })();
-  }
   function openMorph() {
     morph.classList.add("is-open");
     morphToggle.setAttribute("aria-expanded", "true");
@@ -421,7 +168,6 @@
     morphInput.tabIndex = 0;
     morphClose.tabIndex = 0;
     setTimeout(function () { morphInput.focus(); }, 200);
-    morphLoop(760);
   }
   function closeMorph() {
     morph.classList.remove("is-open");
@@ -430,15 +176,17 @@
     morphInput.tabIndex = -1;
     morphClose.tabIndex = -1;
     morphInput.blur();
-    morphLoop(760);
   }
   morphToggle.addEventListener("click", function () {
     if (morph.classList.contains("is-open")) closeMorph(); else openMorph();
   });
-  morphClose.addEventListener("click", closeMorph);
-  morphInput.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeMorph(); morphToggle.focus(); }
-    else if (e.key === "Enter") {
+  morphClose.addEventListener("click", function () { closeMorph(); morphToggle.focus(); });
+  morph.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && morph.classList.contains("is-open")) {
+      e.stopPropagation();
+      closeMorph();
+      morphToggle.focus();
+    } else if (e.key === "Enter" && e.target === morphInput) {
       morph.classList.remove("is-flash");
       void morph.offsetWidth;
       morph.classList.add("is-flash");
@@ -538,7 +286,7 @@
     sections.forEach(function (s) { secIO.observe(s); });
   }
 
-  /* Hero parallax */
+  /* Hero parallax (fine pointers only) */
   var hero = document.querySelector(".hero");
   var finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -567,10 +315,9 @@
   Lens.scan();
   resetThumb();
   layoutPieces(true);
-  setSlide(40);
+  setSlide(slideVal);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { resetThumb(); Lens.paintAll(); });
   }
   window.addEventListener("load", function () { resetThumb(); layoutPieces(false); Lens.paintAll(); });
-
 })();

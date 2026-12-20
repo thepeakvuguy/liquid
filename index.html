@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body data-wall="aurora">
+<body>
 
   <!-- Wallpapers -->
   <div class="wallpaper" aria-hidden="true">
@@ -63,13 +63,13 @@
             <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></svg></span>
             <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></span>
           </div>
-          <button type="button" class="hp hp-orb lg-interactive" data-glass="clear" data-depth="-1.5" aria-label="Sparkles">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
-          </button>
+          <div class="hp hp-orb lg-interactive" data-glass="clear" data-depth="-1.5" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+          </div>
           <div class="hp hp-live" data-glass="tinted" data-depth="0.9"><span class="hp-live-dot"></span>Live</div>
-          <button type="button" class="hp hp-play lg-interactive" data-glass="prominent" data-depth="-0.8" aria-label="Play">
-            <svg class="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
-          </button>
+          <div class="hp hp-play lg-interactive" data-glass="prominent" data-depth="-0.8" aria-hidden="true">
+            <svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </div>
         </div>
       </div>
 
@@ -80,8 +80,8 @@
     <section class="section" id="variants">
       <header class="sec-head">
         <p class="sec-kicker">01 · Variants</p>
-        <h2>Three variants. One material.</h2>
-        <p class="sec-sub">Pick glass by role, not by look. Each card below is live glass over the wallpaper. Change the wallpaper in the Lens section to test how each variant adapts.</p>
+        <h2>Variants and tint.</h2>
+        <p class="sec-sub">Pick glass by role, not by look. The reference defines three Glass values: Regular, Clear and Identity. Tint is a modifier you can add to any of them. Each card below is live glass over the wallpaper. Change the wallpaper in the Lens section to test them.</p>
       </header>
 
       <div class="variant-grid">
@@ -108,9 +108,9 @@
         </article>
 
         <article class="vcard" data-glass="tinted">
-          <div class="vcard-top"><span class="chip-tag">Tinted</span><span class="vcard-use">Primary · state</span></div>
+          <div class="vcard-top"><span class="chip-tag">Regular + tint</span><span class="vcard-use">Modifier · primary / state</span></div>
           <h3>Colour with meaning</h3>
-          <p>Use a tint for the primary action or to show state. Never tint for decoration. Change the colour in the Lens section.</p>
+          <p>Tint is a modifier on glass, like <code>.regular.tint(.blue)</code>. Use it for the primary action or to show state, never for decoration. Change the colour in the Lens section.</p>
           <dl class="spec">
             <div><dt>Frost</dt><dd>2.5 px blur</dd></div>
             <div><dt>Saturation</dt><dd>1.5×</dd></div>
@@ -119,7 +119,7 @@
         </article>
       </div>
 
-      <p class="fineprint"><strong>Identity</strong> is the fourth value: no effect at all. Toggle it when a control must stop being glass without changing layout: <code>glassEffect(isOn ? .regular : .identity)</code>.</p>
+      <p class="fineprint"><strong>Identity</strong> is the third Glass value: no effect at all. Use it to stop a control being glass without changing layout: <code>glassEffect(isOn ? .regular : .identity)</code>.</p>
     </section>
 
     <!-- ============ 02 LENS LAB ============ -->
@@ -129,6 +129,8 @@
         <h2>Lens first, not blur.</h2>
         <p class="sec-sub">Old “glassmorphism” only blurs. Liquid Glass bends light at the rim, adds specular light and a faint colour fringe, then frosts the middle. Compare all three on the same stripes, then move the sliders. They change every glass piece on this page.</p>
       </header>
+
+      <p class="fallback-note" id="fallbackNote" hidden>This browser cannot bend the page behind glass (it lacks SVG backdrop filters). You are seeing the blur fallback, so the three cards below do not bend and the four material sliders are off. Use a Chromium browser (Chrome, Edge, Arc, Brave, Opera) to see the lens.</p>
 
       <div class="pattern-stage lab-stage">
         <div class="stage-band" aria-hidden="true">REFRACTION TEST · 0123456789 · SEE THE BEND · REFRACTION TEST · 0123456789</div>
@@ -195,7 +197,7 @@
       <header class="sec-head">
         <p class="sec-kicker">03 · Interactive</p>
         <h2>Glass that answers your touch.</h2>
-        <p class="sec-sub">The reference lists what an interactive glass control does: it scales on press, bounces back, shimmers and lights up under your finger, and the light can spread to glass nearby. Try it on the controls below.</p>
+        <p class="sec-sub">The reference describes interactive glass: it scales on press, bounces back, and responds to touch with light. That light can also spread to glass nearby. Press the controls below and move your pointer across them.</p>
       </header>
 
       <div class="demo-grid">
@@ -226,11 +228,11 @@
           <h3>Segmented control and slider</h3>
           <p class="copy-text">The selected segment carries a brighter glass thumb. Drag the glass knob, or focus it and use your arrow keys, to set a value.</p>
 
-          <div class="segmented" id="segmented" data-glass="clear" role="tablist" aria-label="Range">
+          <div class="segmented" id="segmented" data-glass="clear" role="group" aria-label="Time range">
             <span class="seg-thumb" id="segThumb" aria-hidden="true"></span>
-            <button type="button" role="tab" aria-selected="true" class="is-active">Day</button>
-            <button type="button" role="tab" aria-selected="false">Week</button>
-            <button type="button" role="tab" aria-selected="false">Month</button>
+            <button type="button" class="is-active" aria-pressed="true">Day</button>
+            <button type="button" aria-pressed="false">Week</button>
+            <button type="button" aria-pressed="false">Month</button>
           </div>
 
           <div class="gslider">
@@ -249,14 +251,14 @@
       <header class="sec-head">
         <p class="sec-kicker">04 · Morphing</p>
         <h2>Shape-shifting glass.</h2>
-        <p class="sec-sub">Liquid Glass can change shape and keep its material. Press the search button: the glass stretches into a pill, and the lens map is rebuilt on every frame of the stretch. Press the plus: four actions spring out from one centre.</p>
+        <p class="sec-sub">Liquid Glass can change shape and keep its material. Press the search button: the glass stretches into a pill while its lens map is rebuilt as it grows. Press the plus: four actions spring out from one centre.</p>
       </header>
 
       <div class="demo-grid">
         <div class="demo-col">
           <span class="chip-tag">Morph · 1</span>
           <h3>Button → search field</h3>
-          <p class="copy-text">Press the round button to open the field. Type in it. Press Escape or the × to close it again.</p>
+          <p class="copy-text">Press the round button to open the field. Type in it. Press Escape, or press the ×, to close it again.</p>
           <div class="morph-demo">
             <div class="morph-search" id="morphSearch" data-glass="regular">
               <button type="button" class="morph-toggle lg-interactive" id="morphToggle" aria-label="Open search" aria-expanded="false">
@@ -398,6 +400,7 @@
     </a>
   </nav>
 
+  <script src="lens.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070a1c">
+  <title>Liquid Glass · Web Lab</title>
+  <meta name="description" content="A live web lab for Apple's iOS 26 Liquid Glass: real edge refraction, specular light, tint, interactive controls and morphing, built with an SVG lens engine.">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-wall="aurora">
+
+  <!-- Wallpapers -->
+  <div class="wallpaper" aria-hidden="true">
+    <div class="wall is-active" data-wall="aurora"></div>
+    <div class="wall" data-wall="ocean"></div>
+    <div class="wall" data-wall="neon"></div>
+    <div class="wall" data-wall="prism"></div>
+    <div class="wall-veil"></div>
+  </div>
+
+  <!-- One SVG filter per glass piece is added here by app.js -->
+  <svg id="lg-defs" width="0" height="0" aria-hidden="true" focusable="false"></svg>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Liquid Glass, back to top">
+      <span class="brand-mark" data-glass="clear">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.5 4.3 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2-5.7 5.5-10z"/></svg>
+      </span>
+      <span class="brand-name">Liquid Glass</span>
+      <span class="brand-tag">Web Lab</span>
+    </a>
+    <div class="topbar-right">
+      <a class="top-link" href="https://github.com/conorluddy/LiquidGlassReference" target="_blank" rel="noopener">Reference</a>
+      <a class="top-link" href="https://github.com/thepeakvuguy/liquid" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>iOS 26 material · web lab</p>
+      <h1>Liquid Glass</h1>
+      <p class="hero-sub">A living lab for Apple's 2025 material. Real edge refraction, specular light, tint and fluid motion, built with an SVG lens engine in plain HTML, CSS and JavaScript.</p>
+      <div class="hero-cta">
+        <a class="btn lg-interactive" data-glass="prominent" href="#variants">
+          Explore the variants
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn lg-interactive" data-glass="regular" href="#lab">Open the lens lab</a>
+      </div>
+
+      <div class="hero-showcase">
+        <div class="hero-ticker" aria-hidden="true">LENSING · SPECULAR · TINT · FLUIDITY · MORPHING · ADAPTIVITY · LENSING · SPECULAR · TINT · FLUIDITY</div>
+        <div class="hero-pieces">
+          <div class="hp hp-toolbar" data-glass="regular" data-depth="1.1">
+            <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+            <span class="hp-title">Library</span>
+            <span class="hp-spacer"></span>
+            <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></svg></span>
+            <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></span>
+          </div>
+          <button type="button" class="hp hp-orb lg-interactive" data-glass="clear" data-depth="-1.5" aria-label="Sparkles">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+          </button>
+          <div class="hp hp-live" data-glass="tinted" data-depth="0.9"><span class="hp-live-dot"></span>Live</div>
+          <button type="button" class="hp hp-play lg-interactive" data-glass="prominent" data-depth="-0.8" aria-label="Play">
+            <svg class="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="hero-hint">Move your pointer across the glass. Then scroll to compare blur with real lensing.</p>
+    </section>
+
+    <!-- ============ 01 VARIANTS ============ -->
+    <section class="section" id="variants">
+      <header class="sec-head">
+        <p class="sec-kicker">01 · Variants</p>
+        <h2>Three variants. One material.</h2>
+        <p class="sec-sub">Pick glass by role, not by look. Each card below is live glass over the wallpaper. Change the wallpaper in the Lens section to test how each variant adapts.</p>
+      </header>
+
+      <div class="variant-grid">
+        <article class="vcard" data-glass="regular">
+          <div class="vcard-top"><span class="chip-tag">Regular</span><span class="vcard-use">Default · most UI</span></div>
+          <h3>Soft frost, full lensing</h3>
+          <p>Toolbars, buttons, navigation bars and controls. It adapts to any content below it.</p>
+          <dl class="spec">
+            <div><dt>Frost</dt><dd>3 px blur</dd></div>
+            <div><dt>Saturation</dt><dd>1.6×</dd></div>
+            <div><dt>Tint</dt><dd>None</dd></div>
+          </dl>
+        </article>
+
+        <article class="vcard" data-glass="clear">
+          <div class="vcard-top"><span class="chip-tag">Clear</span><span class="vcard-use">Media-rich only</span></div>
+          <h3>Thin, bright, see-through</h3>
+          <p>For small floating controls over photos, maps or video. Content above it must be bold and bright.</p>
+          <dl class="spec">
+            <div><dt>Frost</dt><dd>0.4 px blur</dd></div>
+            <div><dt>Saturation</dt><dd>1.1×</dd></div>
+            <div><dt>Rule</dt><dd>Needs rich media</dd></div>
+          </dl>
+        </article>
+
+        <article class="vcard" data-glass="tinted">
+          <div class="vcard-top"><span class="chip-tag">Tinted</span><span class="vcard-use">Primary · state</span></div>
+          <h3>Colour with meaning</h3>
+          <p>Use a tint for the primary action or to show state. Never tint for decoration. Change the colour in the Lens section.</p>
+          <dl class="spec">
+            <div><dt>Frost</dt><dd>2.5 px blur</dd></div>
+            <div><dt>Saturation</dt><dd>1.5×</dd></div>
+            <div><dt>Tint</dt><dd>Live value</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <p class="fineprint"><strong>Identity</strong> is the fourth value: no effect at all. Toggle it when a control must stop being glass without changing layout: <code>glassEffect(isOn ? .regular : .identity)</code>.</p>
+    </section>
+
+    <!-- ============ 02 LENS LAB ============ -->
+    <section class="section" id="lab">
+      <header class="sec-head">
+        <p class="sec-kicker">02 · Lens lab</p>
+        <h2>Lens first, not blur.</h2>
+        <p class="sec-sub">Old “glassmorphism” only blurs. Liquid Glass bends light at the rim, adds specular light and a faint colour fringe, then frosts the middle. Compare all three on the same stripes, then move the sliders. They change every glass piece on this page.</p>
+      </header>
+
+      <div class="pattern-stage lab-stage">
+        <div class="stage-band" aria-hidden="true">REFRACTION TEST · 0123456789 · SEE THE BEND · REFRACTION TEST · 0123456789</div>
+
+        <article class="lab-card force-blur">
+          <span class="chip-tag chip-tag--muted">Blur only</span>
+          <h3>The old way</h3>
+          <p>Blur and a white border. Stripes behind it turn soft, but they do not bend at the edge.</p>
+        </article>
+
+        <article class="lab-card" data-glass="regular">
+          <span class="chip-tag">Liquid Glass</span>
+          <h3>Lens + specular</h3>
+          <p>Stripes curve around the rim, a bright specular ring catches the light, and a slight colour fringe shows at the edge.</p>
+        </article>
+
+        <article class="lab-card" data-glass="clear">
+          <span class="chip-tag">Clear</span>
+          <h3>Pure lens</h3>
+          <p>Almost no frost. The bend at the rim is stronger and the background passes straight through.</p>
+        </article>
+      </div>
+
+      <div class="panel" data-glass="regular">
+        <div class="panel-head">
+          <h3>Material controls</h3>
+          <label class="switch"><input type="checkbox" id="reduce"><span class="switch-ui" aria-hidden="true"></span>Reduce transparency</label>
+        </div>
+
+        <div class="controls-grid">
+          <label class="ctl"><span class="ctl-name">Thickness <output id="thickOut" for="thickness">1.00×</output></span><input id="thickness" type="range" min="0.4" max="1.8" step="0.05" value="1"></label>
+          <label class="ctl"><span class="ctl-name">Refraction <output id="lensOut" for="lens">1.00×</output></span><input id="lens" type="range" min="0" max="1.6" step="0.05" value="1"></label>
+          <label class="ctl"><span class="ctl-name">Chromatic split <output id="chromaOut" for="chroma">7%</output></span><input id="chroma" type="range" min="0" max="0.2" step="0.01" value="0.07"></label>
+          <label class="ctl"><span class="ctl-name">Magnify <output id="magOut" for="magnify">2.0%</output></span><input id="magnify" type="range" min="0" max="0.06" step="0.005" value="0.02"></label>
+        </div>
+
+        <div class="tint-row">
+          <span class="ctl-name">Tint colour</span>
+          <div class="swatches" id="swatches" role="group" aria-label="Tint colour">
+            <button type="button" class="swatch is-active" data-rgb="64,156,255" style="--c:#409CFF" aria-label="Blue" aria-pressed="true"></button>
+            <button type="button" class="swatch" data-rgb="168,85,247" style="--c:#A855F7" aria-label="Violet" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-rgb="255,55,95" style="--c:#FF375F" aria-label="Pink" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-rgb="255,159,10" style="--c:#FF9F0A" aria-label="Orange" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-rgb="48,209,88" style="--c:#30D158" aria-label="Green" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-rgb="64,200,224" style="--c:#40C8E0" aria-label="Teal" aria-pressed="false"></button>
+          </div>
+          <label class="ctl ctl--tint"><span class="ctl-name">Tint strength <output id="tintOut" for="tintAlpha">32%</output></span><input id="tintAlpha" type="range" min="0" max="80" step="1" value="32"></label>
+        </div>
+
+        <div class="wall-row">
+          <span class="ctl-name">Wallpaper</span>
+          <div class="chips" id="wallChips" role="group" aria-label="Wallpaper">
+            <button type="button" class="chip is-active" data-wall="aurora" aria-pressed="true">Aurora</button>
+            <button type="button" class="chip" data-wall="ocean" aria-pressed="false">Ocean</button>
+            <button type="button" class="chip" data-wall="neon" aria-pressed="false">Neon</button>
+            <button type="button" class="chip" data-wall="prism" aria-pressed="false">Prism</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 INTERACTIVE ============ -->
+    <section class="section" id="interactive">
+      <header class="sec-head">
+        <p class="sec-kicker">03 · Interactive</p>
+        <h2>Glass that answers your touch.</h2>
+        <p class="sec-sub">The reference lists what an interactive glass control does: it scales on press, bounces back, shimmers and lights up under your finger, and the light can spread to glass nearby. Try it on the controls below.</p>
+      </header>
+
+      <div class="demo-grid">
+        <div class="demo-col">
+          <span class="chip-tag">Buttons</span>
+          <h3>Press, bounce, light</h3>
+          <p class="copy-text">Each control shrinks on press, springs back on release, and a light follows your pointer across the surface. Press one: the light also reaches glass controls near it.</p>
+          <div class="btn-row">
+            <button type="button" class="btn lg-interactive" data-glass="regular">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20z"/></svg>
+              Like
+            </button>
+            <button type="button" class="btn lg-interactive" data-glass="prominent">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+              Save
+            </button>
+            <button type="button" class="btn btn-round lg-interactive" data-glass="clear" aria-label="Share">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>
+            </button>
+            <button type="button" class="btn btn-round lg-interactive" data-glass="regular" aria-label="Favourite">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <span class="chip-tag">Controls</span>
+          <h3>Segmented control and slider</h3>
+          <p class="copy-text">The selected segment carries a brighter glass thumb. Drag the glass knob, or focus it and use your arrow keys, to set a value.</p>
+
+          <div class="segmented" id="segmented" data-glass="clear" role="tablist" aria-label="Range">
+            <span class="seg-thumb" id="segThumb" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" class="is-active">Day</button>
+            <button type="button" role="tab" aria-selected="false">Week</button>
+            <button type="button" role="tab" aria-selected="false">Month</button>
+          </div>
+
+          <div class="gslider">
+            <div class="gslider-head"><span class="ctl-name">Exposure</span><output id="slideOut">40%</output></div>
+            <div class="gslider-track" id="gTrack" role="slider" tabindex="0" aria-label="Exposure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+              <span class="gslider-fill" id="gFill"></span>
+              <span class="gslider-thumb" id="gThumb"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 MORPHING ============ -->
+    <section class="section" id="morph">
+      <header class="sec-head">
+        <p class="sec-kicker">04 · Morphing</p>
+        <h2>Shape-shifting glass.</h2>
+        <p class="sec-sub">Liquid Glass can change shape and keep its material. Press the search button: the glass stretches into a pill, and the lens map is rebuilt on every frame of the stretch. Press the plus: four actions spring out from one centre.</p>
+      </header>
+
+      <div class="demo-grid">
+        <div class="demo-col">
+          <span class="chip-tag">Morph · 1</span>
+          <h3>Button → search field</h3>
+          <p class="copy-text">Press the round button to open the field. Type in it. Press Escape or the × to close it again.</p>
+          <div class="morph-demo">
+            <div class="morph-search" id="morphSearch" data-glass="regular">
+              <button type="button" class="morph-toggle lg-interactive" id="morphToggle" aria-label="Open search" aria-expanded="false">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>
+              </button>
+              <input class="morph-input" id="morphInput" type="text" placeholder="Search the glass library" aria-label="Search" tabindex="-1" autocomplete="off">
+              <button type="button" class="morph-close" id="morphClose" aria-label="Close search" tabindex="-1">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <span class="chip-tag">Morph · 2</span>
+          <h3>One button → four actions</h3>
+          <p class="copy-text">Press the plus button. Four glass actions spring out of the same centre, each with a small delay. Press again to pull them back in.</p>
+          <div class="morph-demo morph-demo--cluster">
+            <div class="cluster" id="cluster">
+              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:0px;--ty:-98px" aria-label="Edit">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10L4 20zM14 6.5l3.5 3.5"/></svg>
+              </button>
+              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:-98px;--ty:0px" aria-label="Favourite">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20z"/></svg>
+              </button>
+              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:98px;--ty:0px" aria-label="Share">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>
+              </button>
+              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:0px;--ty:98px" aria-label="Delete">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+              </button>
+              <button type="button" class="cluster-toggle btn lg-interactive" id="clusterToggle" data-glass="prominent" aria-expanded="false" aria-label="Show actions">
+                <svg class="ico ico-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 PLAYGROUND ============ -->
+    <section class="section" id="playground">
+      <header class="sec-head">
+        <p class="sec-kicker">05 · Playground</p>
+        <h2>Drag the glass.</h2>
+        <p class="sec-sub">Three pieces on a test pattern: a clear lens, a regular pill and a tinted tile. Drag them with a pointer, or focus one and use the arrow keys. The sliders in the Lens section reshape every piece at once.</p>
+      </header>
+
+      <div class="pattern-stage play-stage" id="playStage">
+        <div class="stage-band" aria-hidden="true">LIQUID GLASS · LENSING · 0123456789 · SPECULAR · LIQUID GLASS · 0123456789</div>
+
+        <div class="drag-piece lens-disc lg-interactive" id="lensDisc" data-glass="clear" tabindex="0" aria-label="Draggable clear lens. Use arrow keys to move it.">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+        </div>
+        <div class="drag-piece pill-disc lg-interactive" id="pillDisc" data-glass="regular" tabindex="0" aria-label="Draggable regular glass pill. Use arrow keys to move it.">
+          <svg class="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Play</span>
+        </div>
+        <div class="drag-piece tile-disc lg-interactive" id="tileDisc" data-glass="tinted" tabindex="0" aria-label="Draggable tinted glass tile. Use arrow keys to move it.">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z"/></svg>
+        </div>
+
+        <p class="stage-hint">Drag · or use arrow keys</p>
+      </div>
+    </section>
+
+    <!-- ============ 06 RULES ============ -->
+    <section class="section" id="guide">
+      <header class="sec-head">
+        <p class="sec-kicker">06 · Rules</p>
+        <h2>What the reference says.</h2>
+        <p class="sec-sub">Liquid Glass is not a decoration. The reference is strict about where it belongs. These rules come straight from it.</p>
+      </header>
+
+      <blockquote class="quote" data-glass="clear">
+        “Liquid Glass is best reserved for the navigation layer that floats above the content of your app.”
+        <cite>— Apple's guidance, quoted in LiquidGlassReference</cite>
+      </blockquote>
+
+      <div class="variant-grid variant-grid--2">
+        <article class="panel" data-glass="regular">
+          <span class="chip-tag">Do</span>
+          <ul class="rules rules--do">
+            <li>Reserve glass for the navigation layer: toolbars, tab bars, floating buttons and sheets.</li>
+            <li>Start with <strong>Regular</strong> for almost everything.</li>
+            <li>Use <strong>Clear</strong> only over rich media with bold, bright content above it.</li>
+            <li>Tint for meaning: a primary action or a state.</li>
+            <li>Keep glass controls near each other in one stage so they share the backdrop.</li>
+            <li>Let the system handle Reduce Transparency, Increase Contrast and Reduce Motion.</li>
+          </ul>
+        </article>
+
+        <article class="panel" data-glass="clear">
+          <span class="chip-tag chip-tag--warn">Avoid</span>
+          <ul class="rules rules--dont">
+            <li>Never put glass on the content layer: lists, tables, media.</li>
+            <li>No glass on glass. Stacked layers blur the hierarchy.</li>
+            <li>Do not tint every control.</li>
+            <li>Do not run endless motion behind glass. Let it rest.</li>
+            <li>Do not drop glass on a busy backdrop without dimming or contrast.</li>
+            <li>Do not override the user's accessibility settings.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-title">Liquid Glass Web Lab</p>
+    <p>A web imitation of Apple's iOS 26 material, built on the notes in <a href="https://github.com/conorluddy/LiquidGlassReference" target="_blank" rel="noopener">conorluddy/LiquidGlassReference</a>. It does not use the real SwiftUI API.</p>
+    <p class="footer-meta">Lens engine: SVG feDisplacementMap + backdrop-filter · Best in Chromium browsers · Source on <a href="https://github.com/thepeakvuguy/liquid" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <!-- Bottom tab bar -->
+  <nav class="dock" data-glass="regular" aria-label="Sections">
+    <a class="dock-item" href="#variants" data-target="variants">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4.5-8 4.5-8-4.5L12 4zM4 13l8 4.5 8-4.55M4 17.5l8 4.5 8-4.5"/></svg>
+      <span>Variants</span>
+    </a>
+    <a class="dock-item" href="#lab" data-target="lab">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      <span>Lens</span>
+    </a>
+    <a class="dock-item" href="#interactive" data-target="interactive">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.2a1.5 1.5 0 0 1 3 0V12m0-.8a1.5 1.5 0 0 1 3 0v4.3c0 3.3-2.2 6-5.5 6h-1.4c-1.9 0-3.4-1-4.4-2.6l-2-3.3a1.5 1.5 0 0 1 2.3-1.9L9 14.6"/></svg>
+      <span>Touch</span>
+    </a>
+    <a class="dock-item" href="#morph" data-target="morph">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg>
+      <span>Morph</span>
+    </a>
+    <a class="dock-item" href="#playground" data-target="playground">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l-2 3 2 3M9 5l3-2 3 2M19 9l2 3-2 3M15 19l-3 2-3-2M2 12h20M12 2v20"/></svg>
+      <span>Play</span>
+    </a>
+    <a class="dock-item" href="#guide" data-target="guide">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Rules</span>
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

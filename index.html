@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#070a1c">
   <title>Liquid Glass · Web Lab</title>
-  <meta name="description" content="A live web lab for Apple's iOS 26 Liquid Glass: real edge refraction, specular light, tint, interactive controls and morphing, built with an SVG lens engine.">
+  <meta name="description" content="A live web lab for Apple's iOS 26 Liquid Glass: real edge refraction, specular light, tint, jelly physics, interactive controls and morphing, built with an SVG lens engine.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -45,7 +45,7 @@
     <section class="hero">
       <p class="eyebrow"><span class="eyebrow-dot"></span>iOS 26 material · web lab</p>
       <h1>Liquid Glass</h1>
-      <p class="hero-sub">A living lab for Apple's 2025 material. Real edge refraction, specular light, tint and fluid motion, built with an SVG lens engine in plain HTML, CSS and JavaScript.</p>
+      <p class="hero-sub">A living lab for Apple's 2025 material. Real edge refraction, specular light, tint and springy jelly motion, built with an SVG lens engine and spring physics in plain HTML, CSS and JavaScript.</p>
       <div class="hero-cta">
         <a class="btn lg-interactive" data-glass="prominent" href="#variants">
           Explore the variants
@@ -74,7 +74,7 @@
         </div>
       </div>
 
-      <p class="hero-hint">Move your pointer across the glass. Then scroll to compare blur with real lensing.</p>
+      <p class="hero-hint">Hover to swell, press to squash, release to wobble. Then compare blur with real lensing.</p>
     </section>
 
     <!-- ============ 01 VARIANTS ============ -->
@@ -198,14 +198,14 @@
       <header class="sec-head">
         <p class="sec-kicker">03 · Interactive</p>
         <h2>Glass that answers your touch.</h2>
-        <p class="sec-sub">The reference describes interactive glass: it scales on press, bounces back, and responds to touch with light. That light can also spread to glass nearby. Press the controls below and move your pointer across them.</p>
+        <p class="sec-sub">The reference describes interactive glass: it scales on press, bounces back, and responds to touch with light. That light can also spread to glass nearby. Every glass object on this page now runs jelly physics: it swells under your pointer, squashes on press, and wobbles back into shape. Press the controls below and move your pointer across them.</p>
       </header>
 
       <div class="demo-grid">
         <div class="demo-col">
           <span class="chip-tag">Buttons</span>
           <h3>Press, bounce, light</h3>
-          <p class="copy-text">Each control shrinks on press, springs back on release, and a light follows your pointer across the surface. Press one: the light also reaches glass controls near it.</p>
+          <p class="copy-text">Each control squashes on press, springs back with a jelly wobble, and a light follows your pointer across the surface. Press one: the light also reaches glass controls near it.</p>
           <div class="btn-row">
             <button type="button" class="btn lg-interactive" data-glass="regular">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20z"/></svg>
@@ -306,7 +306,7 @@
       <header class="sec-head">
         <p class="sec-kicker">05 · Playground</p>
         <h2>Drag the glass.</h2>
-        <p class="sec-sub">Three pieces on a test pattern: a clear lens, a regular pill and a tinted tile. Drag them with a pointer, or focus one and use the arrow keys. The sliders in the Lens section reshape every piece at once.</p>
+        <p class="sec-sub">Three pieces on a test pattern: a clear lens, a regular pill and a tinted tile. Drag them with a pointer, or focus one and use the arrow keys. Each piece squashes while held and wobbles on release. The sliders in the Lens section reshape every piece at once.</p>
       </header>
 
       <div class="pattern-stage play-stage" id="playStage">
@@ -402,6 +402,7 @@
   </nav>
 
   <script src="lens.js"></script>
+  <script src="jelly.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

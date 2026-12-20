@@ -215,7 +215,7 @@ h1, h2, h3, p { text-wrap: pretty; }
 .lg-interactive:hover::after,
 .lg-interactive.is-lit::after,
 .lg-interactive:focus-visible::after { opacity: 1; }
-.lg-interactive:not(.hp):not(.drag-piece):hover { transform: translateY(-1px); }
+.lg-interactive:not(.hp):not(.drag-piece):not(.mini):hover { transform: translateY(-1px); }
 
 /* Reduced transparency simulation */
 body.reduce [data-glass] {

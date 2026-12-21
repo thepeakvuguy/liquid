@@ -8,7 +8,7 @@ Open `index.html` in a browser, or host the folder as a static site (GitHub Page
 
 1. **Controls** — measured switches (63 × 28, oval knob 37 × 24, travel 22), sliders (6 pt track, oval thumb, 34 pt control), buttons in every size (28 / 34 / 50 / 60) and style, a 32 pt segmented control with a sliding 28 pt thumb, a 94 × 32 stepper and a 320 pt glass alert. Appearance, accent colour and accessibility switches (Reduce Transparency, Increase Contrast, Reduce Motion) work live.
 2. **Liquid Glass** — Regular, Clear (35% dimming layer) and tinted tiles sit over one iOS-colour test pattern. The lens sliders (thickness, refraction, dispersion, magnification, tint strength) rebuild the lens map on every glass piece. Wallpapers are pure CSS. Tint strength and accent feed the real glass fills.
-3. **Touch & motion** — a 44 pt search button that morphs into a field, a plus button that springs out four 44 pt glass actions, and a playground with three draggable glass pieces. Every glass piece and control wobbles on two damped springs.
+3. **Touch & motion** — a 44 pt search button that morphs into a field, a plus button that springs out four 44 pt glass actions, and a playground with three draggable glass pieces. Dragging a piece warps it: faster drags stretch it more, and the direction sets the stretch axis and shear. Slider thumbs and fills ease to each new value.
 4. **Values** — a sourced reference: measured control values, all 12 iOS 26 system colours in light and dark, semantic roles, and the 11 iOS text styles. Each row says whether it comes from UIKit, the HIG, a sample or an independent measurement.
 
 ## Exact values
@@ -30,6 +30,12 @@ Maps are cached by size and settings (least-recently-used, 96 entries). A `Resiz
 `jelly.js` puts every control and draggable glass piece on two damped springs: one for size and one for the squash between width and height. Width is `s × e^w`, height is `s × e^-w`, so the area stays `s²` while the shape wobbles.
 
 Controls stay still at rest, as on iOS. Hover, keyboard focus and scroll-in cause no motion. A control moves only when a person presses, drags, taps or activates it with a key: it squashes while held and settles with a decaying wobble on release. The knob of a switch or slider turns to glass while it is pressed or dragged. Cards, material tiles, bars and decorative glass pieces are not in the spring list, so they never wobble. Jelly writes the individual `scale` property; positioned pieces use `translate`, so a wobble never moves an object away from its spot. Reduce Motion (system or the in-page switch) stops the springs and sets actions to instant.
+
+## Drag warp and slider easing
+
+In the playground, `app.js` tracks the smoothed pointer velocity of a dragged piece (px/s). The piece gets a 2D matrix: stretch along the drag direction, squeeze across it, and a shear that bends the body forward. Amplitude grows with speed and caps at 2000 px/s (about +30% along, −24% across, 0.26 shear). On release the velocity decays exponentially, so the glass eases back to its rest shape. Arrow keys give a short warp in the key direction.
+
+Each slider has a target value and a separate, eased visual percent. A small spring moves the thumb and fill toward the new value, so clicks, drags, key steps and Reset glide and settle instead of jumping. The ARIA value and readout update at once. Reduce Motion snaps the visuals to the value.
 
 ## Browser support
 

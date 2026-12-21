@@ -206,6 +206,60 @@
     var value = start;
     var dragId = null;
 
+    /* Eased thumb and fill: the visual position eases toward each new value on
+       a soft spring, so the knob glides and settles instead of jumping. */
+    var pctShown = null, pctVel = 0, pctRaf = 0, pctLast = 0;
+
+    function goalPct() {
+      return max === min ? 0 : ((value - min) / (max - min)) * 100;
+    }
+
+    function paintPct() {
+      track.style.setProperty("--pct", clamp(pctShown, 0, 100).toFixed(3));
+    }
+
+    function pctReduced() {
+      return document.body.classList.contains("motion-off") || !!(Jelly && Jelly.isReduced && Jelly.isReduced());
+    }
+
+    function settlePct() {
+      if (pctRaf) cancelAnimationFrame(pctRaf);
+      pctRaf = 0;
+      pctLast = 0;
+      pctVel = 0;
+      pctShown = goalPct();
+      paintPct();
+    }
+
+    function tickPct(now) {
+      pctRaf = 0;
+      var goal = goalPct();
+      var dt = pctLast ? clamp((now - pctLast) / 1000, 0, 0.05) : 0.016;
+      pctLast = now;
+      if (pctReduced()) {
+        pctShown = goal; pctVel = 0; pctLast = 0; paintPct();
+        return;
+      }
+      var steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+      var h = dt / steps;
+      for (var i = 0; i < steps; i++) {
+        pctVel += (-260 * (pctShown - goal) - 30 * pctVel) * h;
+        pctShown += pctVel * h;
+      }
+      if (Math.abs(pctShown - goal) < 0.02 && Math.abs(pctVel) < 0.2) {
+        pctShown = goal; pctVel = 0; pctLast = 0; paintPct();
+        return;
+      }
+      paintPct();
+      pctRaf = requestAnimationFrame(tickPct);
+    }
+
+    function easePct() {
+      if (pctShown === null) { settlePct(); return; }
+      if (pctReduced()) { settlePct(); return; }
+      if (!pctRaf) { pctLast = 0; pctRaf = requestAnimationFrame(tickPct); }
+    }
+
     function snap(v) {
       var n = Math.round((v - min) / step) * step + min;
       return parseFloat(clamp(n, min, max).toFixed(Math.max(decimals, 4)));
@@ -213,9 +267,8 @@
 
     function render(v, silent) {
       value = snap(v);
-      var pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
       var text = formatValue(value, fmt);
-      track.style.setProperty("--pct", pct.toFixed(3));
+      easePct();
       track.setAttribute("aria-valuenow", String(parseFloat(value.toFixed(4))));
       track.setAttribute("aria-valuetext", text);
       el.dataset.value = String(value);
@@ -297,8 +350,7 @@
       get value() { return value; },
       set: function (v, silent) { render(v, silent === true); },
       refreshView: function () {
-        var pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
-        track.style.setProperty("--pct", pct.toFixed(3));
+        settlePct();
       }
     };
     el._slider = api;
@@ -533,7 +585,7 @@
   var SEARCH_INDEX = [
     { id: "controls", label: "Controls", words: "controls switch switches toggle toggles button buttons slider sliders segmented stepper alert alerts appearance light dark accent accents colour colors reduce transparency contrast motion effects disable" },
     { id: "glass", label: "Glass", words: "glass lens lenses refraction refract material materials regular clear tint tinted prominent wallpaper wallpapers thickness dispersion magnification optics bend edge blur specular rim" },
-    { id: "motion", label: "Motion", words: "motion springs spring jelly morph search playground drag press squash stretch wobble collapse cluster touch feel" },
+    { id: "motion", label: "Motion", words: "motion springs spring jelly morph search playground drag press squash stretch wobble collapse cluster touch feel warp bend speed direction velocity easing" },
     { id: "values", label: "Values", words: "values table reference colours colors palette typography type specimen measured uikit hig hex semantic roles tokens" }
   ];
 
@@ -753,12 +805,77 @@
       });
     };
 
+    /* Drag warp: speed sets how far the glass stretches; direction sets the
+       stretch axis and the shear. The stored velocity decays on release, so
+       the piece eases back to its rest shape instead of snapping. */
+    var warpRaf = 0;
+    var warpLast = 0;
+
+    function warpReduced() {
+      return document.body.classList.contains("motion-off") || !!(Jelly && Jelly.isReduced && Jelly.isReduced());
+    }
+
+    function warpMatrix(p) {
+      var speed = Math.hypot(p.wvx, p.wvy);
+      if (speed < 8) return "";
+      var k = clamp(speed / 2000, 0, 1);
+      var a = Math.atan2(p.wvy, p.wvx);
+      var along = 1 + 0.30 * k;     /* stretch along the drag */
+      var across = 1 - 0.24 * k;    /* squeeze across it */
+      var shear = 0.26 * k;         /* bend the body forward, like a liquid */
+      var c = Math.cos(a), s = Math.sin(a);
+      /* R(a) * [along shear; 0 across] * R(-a) */
+      var m11 = c * c * along - c * s * shear + s * s * across;
+      var m12 = c * s * along + c * c * shear - s * c * across;
+      var m21 = s * c * along - s * s * shear - c * s * across;
+      var m22 = s * s * along + s * c * shear + c * c * across;
+      return "matrix(" + m11.toFixed(4) + ", " + m21.toFixed(4) + ", " + m12.toFixed(4) + ", " + m22.toFixed(4) + ", 0, 0)";
+    }
+
+    function warpTick(now) {
+      warpRaf = 0;
+      var dt = warpLast ? clamp((now - warpLast) / 1000, 0, 0.05) : 0.016;
+      warpLast = now;
+      var decay = Math.exp(-dt * 5.5);
+      var any = false;
+      var reduced = warpReduced();
+      pieces.forEach(function (p) {
+        if (!p.warpOn) return;
+        p.wvx *= decay;
+        p.wvy *= decay;
+        if (reduced || Math.hypot(p.wvx, p.wvy) < 8) {
+          p.wvx = 0; p.wvy = 0; p.warpOn = false;
+          p.el.style.transform = "";
+          return;
+        }
+        p.el.style.transform = warpMatrix(p);
+        any = true;
+      });
+      if (any) warpRaf = requestAnimationFrame(warpTick);
+      else warpLast = 0;
+    }
+
+    function wakeWarp(p) {
+      p.warpOn = true;
+      if (warpReduced()) {
+        p.wvx = 0; p.wvy = 0; p.warpOn = false;
+        p.el.style.transform = "";
+        return;
+      }
+      if (!warpRaf) { warpLast = 0; warpRaf = requestAnimationFrame(warpTick); }
+    }
+
     pieces.forEach(function (p) {
       var drag = null;
+      p.wvx = 0; p.wvy = 0; p.warpOn = false;
       p.el.addEventListener("pointerdown", function (e) {
         if (e.pointerType === "mouse" && e.button !== 0) return;
         var sr = stage.getBoundingClientRect();
-        drag = { id: e.pointerId, ox: e.clientX - sr.left - p.x, oy: e.clientY - sr.top - p.y };
+        drag = {
+          id: e.pointerId, ox: e.clientX - sr.left - p.x, oy: e.clientY - sr.top - p.y,
+          lx: e.clientX, ly: e.clientY, last: 0
+        };
+        p.wvx = 0; p.wvy = 0;
         p.el.classList.add("dragging");
         try { p.el.setPointerCapture(e.pointerId); } catch (err) { /* capture optional */ }
         e.preventDefault();
@@ -769,6 +886,17 @@
         p.x = e.clientX - sr.left - drag.ox;
         p.y = e.clientY - sr.top - drag.oy;
         placePiece(p);
+        var now = performance.now();
+        if (drag.last) {
+          var dtm = Math.max(8, now - drag.last) / 1000;
+          var ivx = (e.clientX - drag.lx) / dtm;
+          var ivy = (e.clientY - drag.ly) / dtm;
+          p.wvx += (ivx - p.wvx) * 0.5;
+          p.wvy += (ivy - p.wvy) * 0.5;
+          if (Math.hypot(p.wvx, p.wvy) >= 8) wakeWarp(p);
+          else { p.warpOn = false; p.el.style.transform = ""; }
+        }
+        drag.lx = e.clientX; drag.ly = e.clientY; drag.last = now;
       });
       function endDrag(e) {
         if (!drag) return;
@@ -798,6 +926,9 @@
         p.y += dy;
         placePiece(p);
         if (Jelly) Jelly.poke(p.el, 1);
+        p.wvx = dx * 22;
+        p.wvy = dy * 22;
+        if (dx || dy) wakeWarp(p);
       });
     });
 
@@ -969,6 +1100,10 @@
   function relayout() {
     segmentedEls.forEach(function (seg) { seg.refresh(); });
     if (pieces.length && stage) layoutPieces(false);
+    if (pieces.length && (document.body.classList.contains("motion-off") ||
+        (Jelly && Jelly.isReduced && Jelly.isReduced()))) {
+      pieces.forEach(function (p) { p.wvx = 0; p.wvy = 0; p.warpOn = false; p.el.style.transform = ""; });
+    }
     Object.keys(sliderByKey).forEach(function (k) { sliderByKey[k].refreshView(); });
     if (Lens) Lens.paintAll();
   }

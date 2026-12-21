@@ -1086,7 +1086,7 @@ body.no-lens [data-glass] {
   position: absolute; left: 0; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: center;
   color: #fff; cursor: grab; touch-action: none;
-  user-select: none; will-change: translate, scale;
+  user-select: none; will-change: translate, scale, transform;
 }
 .drag-piece.dragging { cursor: grabbing; }
 .drag-piece:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

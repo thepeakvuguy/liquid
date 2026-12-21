@@ -939,60 +939,27 @@
   }
 
   /* ============================================================
-     Pointer light for glass controls
+     Touch light for glass controls · press only, never on hover
      ============================================================ */
 
-  var hoverLit = new Set();
-  var litTimers = new WeakMap();
   var interactiveEls = $$(".lg-interactive");
 
-  function setLight(el, e) {
-    var r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
-    el.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
-  }
-
-  function illuminateNeighbors(src, e) {
-    var r = src.getBoundingClientRect();
-    var cx = r.left + r.width / 2;
-    var cy = r.top + r.height / 2;
-    interactiveEls.forEach(function (other) {
-      if (other === src || hoverLit.has(other) || !other.offsetParent) return;
-      var o = other.getBoundingClientRect();
-      if (!o.width || !o.height) return;
-      var ox = o.left + o.width / 2;
-      var oy = o.top + o.height / 2;
-      if (Math.hypot(ox - cx, oy - cy) > 210) return;
-      other.style.setProperty("--mx", (e.clientX - o.left).toFixed(1) + "px");
-      other.style.setProperty("--my", (e.clientY - o.top).toFixed(1) + "px");
-      other.classList.add("is-lit");
-      var prev = litTimers.get(other);
-      if (prev) clearTimeout(prev);
-      litTimers.set(other, setTimeout(function () {
-        if (!hoverLit.has(other)) other.classList.remove("is-lit");
-      }, 480));
-    });
+  function clearLights() {
+    interactiveEls.forEach(function (el) { el.classList.remove("is-lit"); });
   }
 
   interactiveEls.forEach(function (el) {
-    el.addEventListener("pointerenter", function (e) {
-      if (e.pointerType === "touch") return;
-      hoverLit.add(el);
+    el.addEventListener("pointerdown", function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+      clearLights();
       el.classList.add("is-lit");
     });
-    el.addEventListener("pointermove", function (e) {
-      if (e.pointerType === "touch") return;
-      setLight(el, e);
-    });
-    el.addEventListener("pointerleave", function () {
-      hoverLit.delete(el);
-      el.classList.remove("is-lit");
-    });
-    el.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "touch") return;
-      illuminateNeighbors(el, e);
-    });
+    el.addEventListener("pointerleave", function () { el.classList.remove("is-lit"); });
   });
+  window.addEventListener("pointerup", clearLights, true);
+  window.addEventListener("pointercancel", clearLights, true);
 
   /* ============================================================
      Layout sync · fonts, resize, lens repaint

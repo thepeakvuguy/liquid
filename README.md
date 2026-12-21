@@ -21,13 +21,15 @@ Open `index.html` in a browser, or host the folder as a static site (GitHub Page
 1. **Displacement map** (`lens.js`): for each glass element, a canvas holds a map built from the signed distance to the rounded-rectangle edge. Pixels near the rim store a vector toward the centre; the centre stores a small magnification vector. Red and green hold x and y offsets.
 2. **SVG filter:** each element gets its own filter with `feGaussianBlur` (frost), a saturation matrix, `feImage` (the map) and three `feDisplacementMap` passes in red, green and blue with slightly different scales. That gives the colour fringe at the rim.
 3. **Backdrop filter:** the element uses `backdrop-filter: url(#lg-n)`, so the browser bends the real page content behind it.
-4. **Specular light and material (CSS):** a masked gradient ring (`::before`), sheen gradients, tint via `color-mix`, specular text and pointer light (`::after`) give the four material looks.
+4. **Specular light and material (CSS):** a masked gradient ring (`::before`) gives the iOS 27 look: light from straight above, so a bright top edge, a soft bottom bounce and a darker rim under it for depth and separation. Sheen gradients, tint via `color-mix` and a press-only glint (`::after`) complete the four material looks. Hover adds no light and no motion; the rim brightens and the glint appears only while a press is held.
 
 Maps are cached by size and settings (least-recently-used, 96 entries). A `ResizeObserver` repaints on every frame of a size animation, so the morphing field keeps its lens in sync. Only glass near the viewport is rebuilt when a slider moves.
 
 ## Jelly motion
 
-`jelly.js` puts every glass object and control on two damped springs: one for size and one for the squash between width and height. Width is `s × e^w`, height is `s × e^-w`, so the area stays `s²` while the shape wobbles. Objects swell under the pointer, squash while pressed and settle with a decaying wobble on release. Jelly writes the individual `scale` property; positioned pieces use `translate`, so a wobble never moves an object away from its spot. Reduce Motion (system or the in-page switch) stops the springs and sets actions to instant.
+`jelly.js` puts every control and draggable glass piece on two damped springs: one for size and one for the squash between width and height. Width is `s × e^w`, height is `s × e^-w`, so the area stays `s²` while the shape wobbles.
+
+Controls stay still at rest, as on iOS. Hover, keyboard focus and scroll-in cause no motion. A control moves only when a person presses, drags, taps or activates it with a key: it squashes while held and settles with a decaying wobble on release. The knob of a switch or slider turns to glass while it is pressed or dragged. Cards, material tiles, bars and decorative glass pieces are not in the spring list, so they never wobble. Jelly writes the individual `scale` property; positioned pieces use `translate`, so a wobble never moves an object away from its spot. Reduce Motion (system or the in-page switch) stops the springs and sets actions to instant.
 
 ## Browser support
 

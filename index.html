@@ -152,7 +152,7 @@
       <header class="sec-head">
         <p class="sec-kicker">01 · Controls</p>
         <h2 id="controlsTitle">Measured, not eyeballed.</h2>
-        <p class="sec-sub">Every switch, slider and button here uses sizes read from UIKit 26.5 and the Apple HIG. Move them, press them and drag them. Each one answers with spring physics.</p>
+        <p class="sec-sub">Every switch, slider and button here uses sizes read from UIKit 26.5 and the Apple HIG. At rest they stay still. Move them, press them and drag them, and each one answers with spring physics.</p>
       </header>
 
       <div class="controls-layout">
@@ -335,7 +335,7 @@
       <header class="sec-head">
         <p class="sec-kicker">02 · Liquid Glass</p>
         <h2 id="glassTitle">Light bends at the edge.</h2>
-        <p class="sec-sub">Three material variants sit over the same test pattern, built from the iOS 26 system colours. Each tile bends the stripes behind its rim, adds a specular ring and carries its own tint.</p>
+        <p class="sec-sub">Three material variants sit over the same test pattern, built from the iOS 26 system colours. Each tile bends the stripes behind its rim and carries its own tint. Specular light comes from above: a bright top edge, a soft bottom bounce and a darker rim, as in iOS 27.</p>
       </header>
 
       <p class="fallback-note" id="fallbackNote" hidden>This browser cannot bend the page behind glass because it lacks SVG backdrop filters. You are seeing the blur fallback. Lens sliders are off. Use a Chromium browser to see refraction.</p>
@@ -532,7 +532,7 @@
 
           <section class="card jelly-card" aria-labelledby="jellyTitle">
             <h3 id="jellyTitle">Jelly springs</h3>
-            <p class="copy-text">Every glass piece and control sits on two damped springs: one for size and one for the squash between width and height. Area stays constant while the shape wobbles. Hover swells, press squashes, release settles. <a class="text-link" href="#controls">Reduce Motion</a> stops it.</p>
+            <p class="copy-text">Every control and dragged glass piece sits on two damped springs: one for size and one for the squash between width and height. Area stays constant while the shape wobbles. At rest it stays still. Hover does nothing. A press squashes it, a drag stretches it and release settles it. Cards never wobble. <a class="text-link" href="#controls">Reduce Motion</a> stops it.</p>
             <div class="formula-row" aria-hidden="true">
               <span class="formula-chip">width = s × e<sup>w</sup></span>
               <span class="formula-chip">height = s × e<sup>−w</sup></span>

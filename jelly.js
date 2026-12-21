@@ -1,19 +1,24 @@
 /* Liquid Glass · System Lab — jelly motion engine
-   Every glass object and control sits on two damped springs: one for overall
-   size and one for the squash between width and height. Width = s * e^w and
-   height = s / e^w, so the area s^2 stays constant while the shape wobbles.
+   Controls stay still at rest. Nothing moves on hover, on focus or when it
+   scrolls into view. A control only moves when a person presses, drags, taps
+   or activates it with a key. Cards, tiles and bars never wobble.
+
+   Each control sits on two damped springs: one for overall size and one for
+   the squash between width and height. Width = s * e^w and height = s / e^w,
+   so the area s^2 stays constant while the shape wobbles.
    Exposes window.Jelly = { scan, attach, poke, setForcedReduced, isReduced }. */
 (function () {
   "use strict";
 
   var KS = 230, CS = 11;    // size spring: stiffness, damping
   var KW = 330, CW = 10;    // wobble spring: stiffness, damping
-  var HOVER = 0.04;         // swell under the pointer
   var PRESS = 0.08;         // squash while held
   var STEP = 1 / 120;
-  var SELECTOR = "[data-glass], .btn, .bar-btn, .brand, .swatch-btn, .color-cell, " +
+  /* Only real controls and the draggable pieces. Glass cards, tiles, bars and
+     decorative pieces are left out on purpose. */
+  var SELECTOR = ".btn, .bar-btn, .brand, .swatch-btn, .color-cell, " +
     ".segmented button, .switch, .stepper-btn, .tab-item, .tab-search-btn, .alert-btn, " +
-    ".morph-toggle, .morph-close, .cluster-toggle, .mini, .seg-thumb, .slider-thumb";
+    ".morph-toggle, .morph-close, .cluster-toggle, .mini, .seg-thumb, .slider-thumb, .drag-piece";
   var MANUAL = ".seg-thumb, .slider-thumb";
 
   var items = new Map();
@@ -45,8 +50,7 @@
     if (!it) {
       it = {
         el: el, s: 1, vs: 0, w: 0, vw: 0, target: 1, e: 0.7,
-        hovered: false, focused: false, isPressed: false,
-        pid: null, rect: null, dir: 1, popped: false, entrance: false
+        isPressed: false, pid: null, rect: null, dir: 1
       };
       items.set(el, it);
     }
@@ -55,7 +59,6 @@
 
   function baseTarget(it) {
     if (it.isPressed) return 1 - PRESS * it.e;
-    if (it.hovered || it.focused) return 1 + HOVER * it.e;
     return 1;
   }
 
@@ -129,26 +132,6 @@
     it.rect = null;
   }
 
-  function onEnter(ev) {
-    if (reduced || ev.pointerType === "touch" || this.disabled) return;
-    var it = getItem(this);
-    it.e = energyFor(this);
-    it.hovered = true;
-    it.vw += 0.5 * it.e;
-    it.vs += 0.12 * it.e;
-    activate(it);
-  }
-
-  function onLeave(ev) {
-    if (reduced || ev.pointerType === "touch" || this.disabled) return;
-    var it = getItem(this);
-    if (!it.hovered) return;
-    it.e = energyFor(this);
-    it.hovered = false;
-    if (!it.isPressed) it.vw -= 0.3 * it.e;
-    activate(it);
-  }
-
   function onDown(ev) {
     if (reduced || this.disabled || !ownsEvent(this, ev)) return;
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
@@ -206,69 +189,22 @@
     activate(it);
   }
 
-  /* Scroll-in entrance: expand past rest size, then settle. */
-  function burst(el) {
-    if (reduced) return;
-    var it = items.get(el);
-    it.e = energyFor(el);
-    it.dir = -it.dir;
-    it.vs += 0.95 * it.e;
-    it.vw += 1.45 * it.e * it.dir;
-    activate(it);
-  }
-
+  /* Keyboard activation only: key presses arrive as a click with detail 0.
+     Pointer and touch presses are already handled by onDown and release. */
   function onClick(ev) {
     if (reduced || ev.detail !== 0 || this.disabled || !ownsEvent(this, ev)) return;
     poke(this);
   }
 
-  function onFocus() {
-    if (reduced || this.disabled || !this.matches || !this.matches(":focus-visible")) return;
-    var it = getItem(this);
-    it.e = energyFor(this);
-    it.focused = true;
-    it.vw += 0.55 * it.e;
-    it.vs += 0.1 * it.e;
-    activate(it);
-  }
-
-  function onBlur() {
-    var it = items.get(this);
-    if (!it || !it.focused) return;
-    it.focused = false;
-    if (reduced) return;
-    it.e = energyFor(this);
-    it.vw -= 0.3 * it.e;
-    activate(it);
-  }
-
-  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
-    var wave = 0;
-    entries.forEach(function (entry) {
-      var it = items.get(entry.target);
-      if (!it || !entry.isIntersecting || it.popped || !it.entrance) return;
-      it.popped = true;
-      io.unobserve(entry.target);
-      var delay = Math.min(wave++, 8) * 42;
-      setTimeout(function () { if (!reduced) burst(entry.target); }, delay);
-    });
-  }, { threshold: 0.12 }) : null;
-
   function attach(el, opts) {
     opts = opts || {};
     var fresh = !items.has(el);
-    var it = getItem(el);
+    getItem(el);
     if (fresh && !opts.manual) {
-      el.addEventListener("pointerenter", onEnter);
-      el.addEventListener("pointerleave", onLeave);
       el.addEventListener("pointerdown", onDown);
       el.addEventListener("pointermove", onMove);
       el.addEventListener("click", onClick);
-      el.addEventListener("focus", onFocus);
-      el.addEventListener("blur", onBlur);
     }
-    it.entrance = opts.entrance !== false;
-    if (it.entrance && io) io.observe(el);
   }
 
   function scan() {
@@ -276,12 +212,7 @@
       if (items.has(el)) return;
       /* Alerts keep their exact 320 pt frame; only their buttons wobble. */
       if (el.matches(".alert")) return;
-      var manual = el.matches(MANUAL);
-      var calm = el.dataset.jelly === "no-entrance";
-      attach(el, {
-        manual: manual,
-        entrance: !manual && !calm && !el.matches(".mini, .morph-close, .morph-toggle")
-      });
+      attach(el, { manual: el.matches(MANUAL) });
     });
   }
 
@@ -293,7 +224,7 @@
     pressed.clear();
     items.forEach(function (it) {
       it.s = 1; it.vs = 0; it.w = 0; it.vw = 0; it.target = 1;
-      it.hovered = false; it.focused = false; it.isPressed = false;
+      it.isPressed = false;
       it.el.style.removeProperty("scale");
     });
   }

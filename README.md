@@ -1,44 +1,46 @@
-# Liquid Glass · Web Lab
+# Liquid Glass · System Lab
 
-A live web lab for Apple's iOS 26 **Liquid Glass** material, built from the notes in [conorluddy/LiquidGlassReference](https://github.com/conorluddy/LiquidGlassReference). It is a web imitation: it does not use the real SwiftUI API.
+A ground-up rebuild of Apple's iOS 26 **Liquid Glass** design for the web. It pairs measured iOS 26.5 UIKit control values and Apple HIG tokens with a real edge-refraction lens and spring physics on every control.
 
-Open `index.html` in a browser, or host the folder as a static site (GitHub Pages, Vercel, Netlify). No build step and no libraries.
+Open `index.html` in a browser, or host the folder as a static site (GitHub Pages). No build step and no libraries.
 
 ## What it shows
 
-1. **Variants and tint** — Regular, Clear and a tinted card, plus a note on Identity.
-2. **Lens lab** — the old "blur only" glassmorphism next to real lensing, on the same stripes. Sliders change thickness, refraction, chromatic split, magnify, tint colour and tint strength for every glass piece on the page. A switch simulates Reduce Transparency. Wallpaper chips switch between Aurora, Ocean, Neon and Prism.
-3. **Interactive** — glass buttons that squash and wobble with jelly physics, a light that follows the pointer and spreads to nearby glass, a segmented control with a sliding thumb, and a draggable glass slider.
-4. **Morphing** — a round search button that stretches into a search field (the lens map is rebuilt on every frame), and a plus button that springs four glass actions out.
-5. **Playground** — drag a clear lens, a regular pill and a tinted tile over a test pattern, with pointer or arrow keys. Each piece squashes while held and wobbles on release.
-6. **Rules** — the do and avoid rules from the reference, and Apple's quote about the navigation layer.
+1. **Controls** — measured switches (63 × 28, oval knob 37 × 24, travel 22), sliders (6 pt track, oval thumb, 34 pt control), buttons in every size (28 / 34 / 50 / 60) and style, a 32 pt segmented control with a sliding 28 pt thumb, a 94 × 32 stepper and a 320 pt glass alert. Appearance, accent colour and accessibility switches (Reduce Transparency, Increase Contrast, Reduce Motion) work live.
+2. **Liquid Glass** — Regular, Clear (35% dimming layer) and tinted tiles sit over one iOS-colour test pattern. The lens sliders (thickness, refraction, dispersion, magnification, tint strength) rebuild the lens map on every glass piece. Wallpapers are pure CSS. Tint strength and accent feed the real glass fills.
+3. **Touch & motion** — a 44 pt search button that morphs into a field, a plus button that springs out four 44 pt glass actions, and a playground with three draggable glass pieces. Every glass piece and control wobbles on two damped springs.
+4. **Values** — a sourced reference: measured control values, all 12 iOS 26 system colours in light and dark, semantic roles, and the 11 iOS text styles. Each row says whether it comes from UIKit, the HIG, a sample or an independent measurement.
+
+## Exact values
+
+- **Apple sources:** iOS 26.5 UIKit probe values and app tokens from [applecn](https://github.com/STiXzoOR/applecn) (MIT), Apple Human Interface Guidelines for materials, controls, colour and typography, including increased-contrast system colours.
+- **Glass optics:** Apple does not publish its private Liquid Glass shader numbers. The lens targets independent device measurements from [shayann07/liquidglass](https://github.com/shayann07/liquidglass): rim band about 0.47 × corner radius, dispersion 0.018, a rim displacement estimated for a glass slab with IOR 1.5, and a press lift of +6%. The page labels these as measured, not as Apple specifications.
 
 ## How the lens works
 
-Old glass effects only blur the backdrop. Liquid Glass bends light at the rim. This page does that in four steps:
+1. **Displacement map** (`lens.js`): for each glass element, a canvas holds a map built from the signed distance to the rounded-rectangle edge. Pixels near the rim store a vector toward the centre; the centre stores a small magnification vector. Red and green hold x and y offsets.
+2. **SVG filter:** each element gets its own filter with `feGaussianBlur` (frost), a saturation matrix, `feImage` (the map) and three `feDisplacementMap` passes in red, green and blue with slightly different scales. That gives the colour fringe at the rim.
+3. **Backdrop filter:** the element uses `backdrop-filter: url(#lg-n)`, so the browser bends the real page content behind it.
+4. **Specular light and material (CSS):** a masked gradient ring (`::before`), sheen gradients, tint via `color-mix`, specular text and pointer light (`::after`) give the four material looks.
 
-1. **Displacement map** (`lens.js`): for each glass element, a canvas is filled with a map built from the signed distance to the element's rounded-rectangle edge. Pixels near the rim store a vector that points toward the centre, growing as the edge gets closer. The centre stores a small magnify vector. Red and green channels hold the x and y offsets.
-2. **SVG filter**: each element gets its own `<filter>` with `feGaussianBlur` (frost), a saturation `feColorMatrix`, `feImage` (the map) and three `feDisplacementMap` passes. The three passes use slightly different scales for red, green and blue, then blend back together. That gives the faint colour fringe at the rim.
-3. **Backdrop filter**: the element uses `backdrop-filter: url(#lg-n)`, so the browser bends the real page content behind it.
-4. **Specular light** (CSS): a masked gradient ring (`::before`) and inset shadows add the bright rim and the sheen. Tint and variant colours are plain CSS.
-
-Maps are cached by size and settings (least-recently-used, 96 entries), rebuilt on resize, and only rebuilt for elements near the viewport when a slider moves. A `ResizeObserver` repaints on every frame of a size animation, so the morphing search field keeps its lens in sync without a separate animation loop.
+Maps are cached by size and settings (least-recently-used, 96 entries). A `ResizeObserver` repaints on every frame of a size animation, so the morphing field keeps its lens in sync. Only glass near the viewport is rebuilt when a slider moves.
 
 ## Jelly motion
 
-Every glass object, button and small control (nav links, segmented buttons, chips, swatches, dock items, the glass slider thumb) uses spring physics from `jelly.js`. Two damped springs act on each object: one for its overall size and one for the difference between width and height. Width is `s × e^w` and height is `s × e^-w`, so the area stays `s²` while the shape wobbles like a soft body. Objects swell under the pointer, squash while pressed, rebound with a decaying wobble on release, and pop once when they scroll into view. Larger surfaces get smaller amplitudes so text stays readable. Jelly writes the individual `scale` property, while positioned pieces use the separate `translate` property, so a wobble never shifts an object away from its spot. The native range knobs get a small CSS spring as well. The animation loop stops when every object is at rest, and `prefers-reduced-motion` turns the motion off.
+`jelly.js` puts every glass object and control on two damped springs: one for size and one for the squash between width and height. Width is `s × e^w`, height is `s × e^-w`, so the area stays `s²` while the shape wobbles. Objects swell under the pointer, squash while pressed and settle with a decaying wobble on release. Jelly writes the individual `scale` property; positioned pieces use `translate`, so a wobble never moves an object away from its spot. Reduce Motion (system or the in-page switch) stops the springs and sets actions to instant.
 
 ## Browser support
 
-The SVG lens needs `backdrop-filter: url(#…)`, which works in Chromium browsers (Chrome, Edge, Arc, Brave, Opera). Safari and Firefox get a blur fallback (`body.no-lens`): the page shows a notice in the Lens section and turns off the four material sliders. The page also respects `prefers-reduced-motion`.
+The SVG lens needs `backdrop-filter: url(#…)`, which works in Chromium browsers (Chrome, Edge, Arc, Brave, Opera). Safari and Firefox get the blur fallback: a notice appears in the Glass section and the four lens sliders are disabled. Tint strength and the rest of the page still work.
+
+The page follows `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast: more`. System accessibility settings layer with the in-page switches: when the system asks for less transparency, less motion or more contrast, the page follows it and the matching switch shows on. Clearing the system setting restores the in-page choice.
 
 ## Files
 
-- `index.html` — page structure and content.
-- `styles.css` — wallpapers, glass fallback styles, layout and components.
-- `lens.js` — the lens engine (`window.Lens`).
-- `jelly.js` — the spring engine for squash-and-stretch motion (`window.Jelly`).
-- `app.js` — controls, wallpapers and demos.
-- `assets/wallpapers/` — three SVG wallpapers (aurora, ocean, neon).
-- `assets/fonts/InterVariable.woff2` — Inter variable font (SIL Open Font License).
+- `index.html` — page structure, icon sprite, alert dialog.
+- `styles.css` — tokens for light, dark and increased contrast; glass fills; components; responsive rules.
+- `lens.js` — lens engine (`window.Lens`).
+- `jelly.js` — spring engine (`window.Jelly`).
+- `app.js` — theme, accent, controls, search, cluster, playground, dock.
+- `assets/fonts/InterVariable.woff2` — Inter variable font (SIL Open Font License), used when SF Pro is absent.
 - `favicon.svg` — page icon.

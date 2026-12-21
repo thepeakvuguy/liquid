@@ -1,6 +1,12 @@
-/* Liquid Glass · Web Lab — lens engine
+/* Liquid Glass · System Lab — lens engine
    Builds a displacement map for each [data-glass] element and feeds it to an
    SVG filter that is applied with backdrop-filter.
+
+   The lens uses independent device measurements as targets: rim band about
+   0.47 x the corner radius, dispersion 0.018, a falloff of t^2.2 and a rim
+   displacement estimated for a glass slab with IOR 1.5. Apple does not
+   publish its private shader values.
+
    Exposes window.Lens = { supported, params, scan, paint, paintAll }. */
 (function () {
   "use strict";
@@ -28,13 +34,16 @@
   var nextId = 1;
   var CACHE_LIMIT = 96;
 
-  var params = { thickness: 1, lens: 1, chroma: 0.07, magnify: 0.02 };
+  /* Defaults match the sliders in the Glass section. */
+  var params = { thickness: 1, lens: 1, chroma: 0.018, magnify: 0.012 };
 
+  /* blur = frost in px; sat = saturation; gain = rim displacement / rim band.
+     Clear glass bends more than regular glass (about 11 dp vs 9 dp). */
   var VARIANTS = {
-    regular: { blur: 3, sat: 1.6, bevel: 1 },
-    clear: { blur: 0.4, sat: 1.12, bevel: 1.1 },
-    tinted: { blur: 2.5, sat: 1.5, bevel: 1 },
-    prominent: { opaque: true }
+    regular: { blur: 3, sat: 1.6, gain: 0.82 },
+    clear: { blur: 0.4, sat: 1.12, gain: 0.96 },
+    tinted: { blur: 2.5, sat: 1.5, gain: 0.82 },
+    prominent: { blur: 1.8, sat: 1.45, gain: 0.82 }
   };
 
   function svgEl(name, attrs) {
@@ -137,7 +146,7 @@
             var gy = sdf(px, py + eps) - sdf(px, py - eps);
             var gl = Math.sqrt(gx * gx + gy * gy) || 1;
             var t = 1 - inside / bevel;
-            var f = t * t;
+            var f = Math.pow(t, 2.2);
             dx -= (gx / gl) * M * f;
             dy -= (gy / gl) * M * f;
           }
@@ -162,31 +171,21 @@
     if (w < 4 || h < 4) return;
 
     var variant = VARIANTS[el.dataset.glass] || VARIANTS.regular;
-    if (variant.opaque) {
-      if (item.lastSig !== "opaque") {
-        item.lastSig = "opaque";
-        item.filter.setAttribute("width", "0");
-        item.filter.setAttribute("height", "0");
-        el.style.webkitBackdropFilter = "none";
-        el.style.backdropFilter = "none";
-      }
-      return;
-    }
-
     var cs = getComputedStyle(el);
     var rRaw = cs.borderTopLeftRadius || "0px";
     var r = parseFloat(rRaw) || 0;
     if (rRaw.indexOf("%") !== -1) r = (r / 100) * Math.min(w, h);
     r = clamp(r, 0, Math.min(w, h) / 2);
 
-    var baseBevel = clamp(Math.min(w, h) * 0.30, 7, 32);
-    var bevel = baseBevel * params.thickness * variant.bevel;
-    bevel = Math.min(bevel, Math.min(w, h) * 0.46);
-    var M = bevel * 0.82 * params.lens;
+    /* Rim band ~ 0.47 x corner radius R. Capsules and circles clamp R to half
+       the short side, so their band is about 0.235 x the short side. */
+    var baseBevel = clamp(0.47 * r, 5, 30);
+    var bevel = Math.min(baseBevel * params.thickness, Math.min(w, h) * 0.46);
+    var M = bevel * variant.gain * params.lens;
     var blur = Math.max(0.01, variant.blur);
     var mag = params.magnify;
 
-    var sig = [w, h, r, bevel, M, mag, blur, variant.sat, params.chroma].map(function (v) {
+    var sig = [w, h, r, bevel, M, mag, blur, variant.sat, params.chroma, variant.gain].map(function (v) {
       return typeof v === "number" ? v.toFixed(3) : v;
     }).join("|");
     if (sig === item.lastSig) return;
@@ -214,7 +213,6 @@
 
   function flush() {
     rafId = 0;
-    /* paint may schedule more work (for example during a resize animation) */
     var queue = Array.from(pending);
     pending.clear();
     queue.forEach(function (el) { paint(el); });
@@ -232,7 +230,7 @@
   }
 
   /* Repaint when an element changes size (ResizeObserver fires every frame of a
-     CSS width/height transition), so morphing glass stays in sync. */
+     CSS width transition), so morphing glass stays in sync. */
   var ro = ("ResizeObserver" in window) ? new ResizeObserver(function (entries) {
     entries.forEach(function (entry) { schedule(entry.target); });
   }) : null;

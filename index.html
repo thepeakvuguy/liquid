@@ -1,17 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-appearance="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#070a1c">
-  <title>Liquid Glass · Web Lab</title>
-  <meta name="description" content="A live web lab for Apple's iOS 26 Liquid Glass: real edge refraction, specular light, tint, jelly physics, interactive controls and morphing, built with an SVG lens engine.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" id="metaTheme" content="#eef2ff">
+  <title>Liquid Glass · System Lab</title>
+  <meta name="description" content="An interactive web rebuild of Apple's iOS 26 design system: measured UIKit controls, real Liquid Glass refraction and spring physics.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      d.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+  <a class="skip-link" href="#controls">Skip to controls</a>
+
+  <!-- Icon sprite -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4.2-.9L19 8.3 15.7 5 4.9 15.8 4 20zM13.8 6.9l3.3 3.3"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5.5 13v6h13v-6"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9L11 3.5zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h3M11 17h9"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3.5 4.3 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2-5.7 5.5-10z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4 3.5 8.5 12 13l8.5-4.5L12 4zM4 12.5 12 17l8-4.5M4 16.5 12 21l8-4.5"/></symbol>
+      <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-motion" viewBox="0 0 24 24"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/></symbol>
+      <symbol id="i-sun-min" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2"/></symbol>
+      <symbol id="i-sun-max" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 9.5a7.5 7.5 0 1 1 1.2 7.2"/><path d="M5 4.5v5h5"/></symbol>
+      <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20l-3-3zM8 12l2 2M11 9l2 2M14 6l2 2"/></symbol>
+    </defs>
+  </svg>
 
   <!-- Wallpapers -->
   <div class="wallpaper" aria-hidden="true">
@@ -22,384 +61,630 @@
     <div class="wall-veil"></div>
   </div>
 
-  <!-- One SVG filter per glass piece is added here by app.js -->
+  <!-- One SVG lens filter per glass piece is added here by lens.js -->
   <svg id="lg-defs" width="0" height="0" aria-hidden="true" focusable="false"></svg>
 
-  <header class="topbar">
+  <!-- Floating navigation bar · 54 pt row, 44 pt items -->
+  <header class="topbar" data-glass="regular">
     <a class="brand" href="#top" aria-label="Liquid Glass, back to top">
-      <span class="brand-mark" data-glass="clear">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.5 4.3 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2-5.7 5.5-10z"/></svg>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 30 30">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6dd9ff"/><stop offset=".48" stop-color="#0088ff"/><stop offset="1" stop-color="#6155f5"/>
+            </linearGradient>
+          </defs>
+          <rect width="30" height="30" rx="8" fill="url(#brandGrad)"/>
+          <path d="M15 6.2c3 4.1 5 6.9 5 9.5a5 5 0 0 1-10 0c0-2.6 2-5.4 5-9.5z" fill="#fff" fill-opacity=".95"/>
+          <ellipse cx="12.7" cy="15.6" rx="1.5" ry="2.2" fill="#fff" fill-opacity=".5" transform="rotate(24 12.7 15.6)"/>
+        </svg>
       </span>
       <span class="brand-name">Liquid Glass</span>
-      <span class="brand-tag">Web Lab</span>
+      <span class="brand-tag">System Lab</span>
     </a>
-    <div class="topbar-right">
-      <a class="top-link" href="https://github.com/conorluddy/LiquidGlassReference" target="_blank" rel="noopener">Reference</a>
-      <a class="top-link" href="https://github.com/thepeakvuguy/liquid" target="_blank" rel="noopener">GitHub ↗</a>
+
+    <div class="segmented topbar-seg" role="radiogroup" aria-label="Appearance" data-segmented data-picker="appearance">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button type="button" role="radio" aria-checked="true" data-value="auto" class="is-active">Auto</button>
+      <button type="button" role="radio" aria-checked="false" data-value="light">Light</button>
+      <button type="button" role="radio" aria-checked="false" data-value="dark">Dark</button>
     </div>
+
+    <a class="bar-btn" href="https://github.com/thepeakvuguy/liquid" target="_blank" rel="noopener" aria-label="Source on GitHub">
+      <span class="bar-btn-label">GitHub</span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+    </a>
   </header>
 
   <main id="top">
 
     <!-- ============ HERO ============ -->
-    <section class="hero">
-      <p class="eyebrow"><span class="eyebrow-dot"></span>iOS 26 material · web lab</p>
-      <h1>Liquid Glass</h1>
-      <p class="hero-sub">A living lab for Apple's 2025 material. Real edge refraction, specular light, tint and springy jelly motion, built with an SVG lens engine and spring physics in plain HTML, CSS and JavaScript.</p>
+    <section class="hero" aria-labelledby="heroTitle">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>iOS 26 · Measured from UIKit 26.5</p>
+      <h1 id="heroTitle">Liquid Glass</h1>
+      <p class="hero-sub">The iOS 26 design system, rebuilt for the web. Real refraction at the edge, measured UIKit controls and spring in every touch.</p>
       <div class="hero-cta">
-        <a class="btn lg-interactive" data-glass="prominent" href="#variants">
-          Explore the variants
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a class="btn lg-interactive" data-glass="regular" href="#lab">Open the lens lab</a>
+        <a class="btn btn--large btn--glass-prominent lg-interactive" data-glass="prominent" href="#glass">Explore the glass</a>
+        <a class="btn btn--large btn--glass lg-interactive" data-glass="regular" href="#controls">Open the controls</a>
       </div>
 
-      <div class="hero-showcase">
-        <div class="hero-ticker" aria-hidden="true">LENSING · SPECULAR · TINT · FLUIDITY · MORPHING · ADAPTIVITY · LENSING · SPECULAR · TINT · FLUIDITY</div>
-        <div class="hero-pieces">
-          <div class="hp hp-toolbar" data-glass="regular" data-depth="1.1">
-            <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      <div class="hero-stage">
+        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-ticker" aria-hidden="true">LIQUID GLASS · LIGHT · DEPTH · MOTION ·</div>
+        <div class="hero-pieces" aria-hidden="true">
+          <div class="hp hp-toolbar lg-interactive" data-glass="regular" data-depth="1.0">
+            <span class="hp-item"><svg class="ico" viewBox="0 0 24 24"><use href="#i-chevron-left"></use></svg></span>
             <span class="hp-title">Library</span>
             <span class="hp-spacer"></span>
-            <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></svg></span>
-            <span class="hp-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></span>
+            <span class="hp-item"><svg class="ico" viewBox="0 0 24 24"><use href="#i-ellipsis"></use></svg></span>
+            <span class="hp-item"><svg class="ico" viewBox="0 0 24 24"><use href="#i-share"></use></svg></span>
           </div>
-          <div class="hp hp-orb lg-interactive" data-glass="clear" data-depth="-1.5" aria-hidden="true">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+          <div class="hp hp-lens lg-interactive" data-glass="clear" data-depth="-1.6">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-sparkles"></use></svg>
           </div>
-          <div class="hp hp-live" data-glass="tinted" data-depth="0.9"><span class="hp-live-dot"></span>Live</div>
-          <div class="hp hp-play lg-interactive" data-glass="prominent" data-depth="-0.8" aria-hidden="true">
-            <svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <div class="hp hp-live lg-interactive" data-glass="tinted" data-depth="0.8">
+            <span class="hp-live-dot"></span>Live
+          </div>
+          <div class="hp hp-search lg-interactive" data-glass="regular" data-depth="-1.1">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-search"></use></svg>
+          </div>
+          <div class="hp hp-tabbar lg-interactive" data-glass="regular" data-depth="0.9">
+            <span class="hp-tab is-on"><svg class="ico" viewBox="0 0 24 24"><use href="#i-home"></use></svg><span>Home</span></span>
+            <span class="hp-tab"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sliders"></use></svg><span>Glass</span></span>
+            <span class="hp-tab"><svg class="ico" viewBox="0 0 24 24"><use href="#i-drop"></use></svg><span>Lab</span></span>
+          </div>
+          <div class="hp hp-play lg-interactive" data-glass="prominent" data-depth="-0.7">
+            <svg class="ico ico--fill" viewBox="0 0 24 24"><use href="#i-play"></use></svg>
           </div>
         </div>
       </div>
 
-      <p class="hero-hint">Hover to swell, press to squash, release to wobble. Then compare blur with real lensing.</p>
+      <dl class="hero-facts" aria-label="Measured values">
+        <div><dt>Switch</dt><dd>63 × 28</dd></div>
+        <div><dt>Slider</dt><dd>6 pt track</dd></div>
+        <div><dt>Segmented</dt><dd>32 pt capsule</dd></div>
+        <div><dt>Buttons</dt><dd>28 · 34 · 50 · 60</dd></div>
+      </dl>
     </section>
 
-    <!-- ============ 01 VARIANTS ============ -->
-    <section class="section" id="variants">
+    <!-- ============ 01 CONTROLS ============ -->
+    <section class="section" id="controls" aria-labelledby="controlsTitle" tabindex="-1">
       <header class="sec-head">
-        <p class="sec-kicker">01 · Variants</p>
-        <h2>Variants and tint.</h2>
-        <p class="sec-sub">Pick glass by role, not by look. The reference defines three Glass values: Regular, Clear and Identity. Tint is a modifier you can add to any of them. Each card below is live glass over the wallpaper. Change the wallpaper in the Lens section to test them.</p>
+        <p class="sec-kicker">01 · Controls</p>
+        <h2 id="controlsTitle">Measured, not eyeballed.</h2>
+        <p class="sec-sub">Every switch, slider and button here uses sizes read from UIKit 26.5 and the Apple HIG. Move them, press them and drag them. Each one answers with spring physics.</p>
       </header>
 
-      <div class="variant-grid">
-        <article class="vcard" data-glass="regular">
-          <div class="vcard-top"><span class="chip-tag">Regular</span><span class="vcard-use">Default · most UI</span></div>
-          <h3>Soft frost, full lensing</h3>
-          <p>Toolbars, buttons, navigation bars and controls. It adapts to any content below it.</p>
-          <dl class="spec">
-            <div><dt>Frost</dt><dd>3 px blur</dd></div>
-            <div><dt>Saturation</dt><dd>1.6×</dd></div>
-            <div><dt>Tint</dt><dd>None</dd></div>
-          </dl>
-        </article>
+      <div class="controls-layout">
+        <div class="settings-col">
 
-        <article class="vcard" data-glass="clear">
-          <div class="vcard-top"><span class="chip-tag">Clear</span><span class="vcard-use">Media-rich only</span></div>
-          <h3>Thin, bright, see-through</h3>
-          <p>For small floating controls over photos, maps or video. Content above it must be bold and bright.</p>
-          <dl class="spec">
-            <div><dt>Frost</dt><dd>0.4 px blur</dd></div>
-            <div><dt>Saturation</dt><dd>1.1×</dd></div>
-            <div><dt>Rule</dt><dd>Needs rich media</dd></div>
-          </dl>
-        </article>
+          <section class="group" aria-labelledby="gFeel">
+            <h3 class="group-header" id="gFeel">Feel</h3>
+            <div class="list-card">
+              <div class="list-row list-row--control">
+                <span class="row-icon" style="--tile:var(--sys-blue)" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-layers"></use></svg></span>
+                <span class="row-label" id="lblReduce">Reduce Transparency</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lblReduce" data-switch="reduce"><span class="switch-knob"></span></button>
+              </div>
+              <div class="list-row list-row--control">
+                <span class="row-icon" style="--tile:var(--sys-indigo)" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-contrast"></use></svg></span>
+                <span class="row-label" id="lblContrast">Increase Contrast</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lblContrast" data-switch="contrast"><span class="switch-knob"></span></button>
+              </div>
+              <div class="list-row list-row--control">
+                <span class="row-icon" style="--tile:var(--sys-pink)" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-motion"></use></svg></span>
+                <span class="row-label" id="lblMotion">Reduce Motion</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lblMotion" data-switch="motion"><span class="switch-knob"></span></button>
+              </div>
+            </div>
+            <p class="group-footer">Reduce Transparency makes glass solid. Reduce Motion stops springs and slides.</p>
+          </section>
 
-        <article class="vcard" data-glass="tinted">
-          <div class="vcard-top"><span class="chip-tag">Regular + tint</span><span class="vcard-use">Modifier · primary / state</span></div>
-          <h3>Colour with meaning</h3>
-          <p>Tint is a modifier on glass, like <code>.regular.tint(.blue)</code>. Use it for the primary action or to show state, never for decoration. Change the colour in the Lens section.</p>
-          <dl class="spec">
-            <div><dt>Frost</dt><dd>2.5 px blur</dd></div>
-            <div><dt>Saturation</dt><dd>1.5×</dd></div>
-            <div><dt>Tint</dt><dd>Live value</dd></div>
-          </dl>
-        </article>
+          <section class="group" aria-labelledby="gDisplay">
+            <h3 class="group-header" id="gDisplay">Display</h3>
+            <div class="list-card">
+              <div class="list-row list-row--seg">
+                <span class="row-icon" style="--tile:var(--sys-orange)" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sun-max"></use></svg></span>
+                <span class="row-label" id="lblAppearance">Appearance</span>
+                <div class="segmented segmented--tight" role="radiogroup" aria-labelledby="lblAppearance" data-segmented data-picker="appearance">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button type="button" role="radio" aria-checked="true" data-value="auto" class="is-active">Auto</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="light">Light</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="dark">Dark</button>
+                </div>
+              </div>
+              <div class="list-row list-row--accent">
+                <span class="row-icon" style="--tile:var(--sys-teal)" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-drop"></use></svg></span>
+                <span class="row-label" id="lblAccent">Accent colour</span>
+                <div class="swatches" role="group" aria-labelledby="lblAccent">
+                  <button type="button" class="swatch-btn is-active" data-accent="blue" aria-pressed="true" aria-label="Blue" style="--sw:var(--sys-blue)"><span class="swatch-dot"></span></button>
+                  <button type="button" class="swatch-btn" data-accent="purple" aria-pressed="false" aria-label="Purple" style="--sw:var(--sys-purple)"><span class="swatch-dot"></span></button>
+                  <button type="button" class="swatch-btn" data-accent="pink" aria-pressed="false" aria-label="Pink" style="--sw:var(--sys-pink)"><span class="swatch-dot"></span></button>
+                  <button type="button" class="swatch-btn" data-accent="orange" aria-pressed="false" aria-label="Orange" style="--sw:var(--sys-orange)"><span class="swatch-dot"></span></button>
+                  <button type="button" class="swatch-btn" data-accent="green" aria-pressed="false" aria-label="Green" style="--sw:var(--sys-green)"><span class="swatch-dot"></span></button>
+                  <button type="button" class="swatch-btn" data-accent="teal" aria-pressed="false" aria-label="Teal" style="--sw:var(--sys-teal)"><span class="swatch-dot"></span></button>
+                </div>
+              </div>
+            </div>
+            <p class="group-footer">Colours use the iOS 26 system palette. The chosen accent tints buttons, sliders and selections.</p>
+          </section>
+
+        </div>
+
+        <div class="controls-main">
+
+          <section class="card buttons-card" aria-labelledby="btnTitle">
+            <div class="card-head">
+              <div>
+                <h3 id="btnTitle">Buttons</h3>
+                <p class="card-sub">Four control sizes, one capsule shape.</p>
+              </div>
+              <span class="meta-tag">UIKit · HIG</span>
+            </div>
+
+            <div class="btn-block">
+              <span class="block-label">Styles</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn--filled btn--regular">Filled</button>
+                <button type="button" class="btn btn--tinted btn--regular">Tinted</button>
+                <button type="button" class="btn btn--gray btn--regular">Gray</button>
+                <button type="button" class="btn btn--bordered btn--regular">Bordered</button>
+                <button type="button" class="btn btn--plain btn--regular">Plain</button>
+                <button type="button" class="btn btn--destructive btn--regular">Delete</button>
+              </div>
+              <div class="glass-strip">
+                <button type="button" class="btn btn--glass btn--regular lg-interactive" data-glass="regular">Glass</button>
+                <button type="button" class="btn btn--glass-prominent btn--regular lg-interactive" data-glass="prominent">Prominent</button>
+                <button type="button" class="btn btn--glass btn--circle btn--regular lg-interactive" data-glass="regular" aria-label="Share"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"></use></svg></button>
+                <button type="button" class="btn btn--glass-prominent btn--circle btn--regular lg-interactive" data-glass="prominent" aria-label="Play"><svg class="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg></button>
+              </div>
+            </div>
+
+            <div class="btn-block">
+              <span class="block-label">Sizes</span>
+              <div class="size-row">
+                <div class="size-item"><button type="button" class="btn btn--tinted btn--small">Small</button><span class="size-cap">28 · 15 pt</span></div>
+                <div class="size-item"><button type="button" class="btn btn--filled btn--regular">Regular</button><span class="size-cap">34 · 17 pt</span></div>
+                <div class="size-item"><button type="button" class="btn btn--tinted btn--large">Large</button><span class="size-cap">50 · 17 pt</span></div>
+                <div class="size-item"><button type="button" class="btn btn--filled btn--xl">Extra Large</button><span class="size-cap">60 · 20 pt</span></div>
+              </div>
+            </div>
+
+            <div class="btn-block">
+              <span class="block-label">Shapes and roles</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn--bordered btn--regular"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"></use></svg>Share</button>
+                <button type="button" class="btn btn--circle btn--tinted btn--regular" aria-label="Add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+                <button type="button" class="btn btn--circle btn--gray btn--regular" aria-label="Favourite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg></button>
+                <button type="button" class="btn btn--filled btn--regular" disabled>Disabled</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card selection-card" aria-labelledby="selTitle">
+            <div class="card-head">
+              <div>
+                <h3 id="selTitle">Selection</h3>
+                <p class="card-sub">Segmented control, sliders, stepper and alert.</p>
+              </div>
+              <span class="meta-tag">32 · 6 · 94 × 32</span>
+            </div>
+
+            <div class="sel-grid">
+              <div class="sel-block">
+                <span class="block-label" id="rangeLbl">Segmented control</span>
+                <div class="segmented segmented--fill" role="radiogroup" aria-labelledby="rangeLbl" data-segmented data-picker="range">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button type="button" role="radio" aria-checked="false" data-value="day">Day</button>
+                  <button type="button" role="radio" aria-checked="true" data-value="week" class="is-active">Week</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="month">Month</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="year">Year</button>
+                </div>
+                <p class="mini-note" id="rangeNote">Week view selected.</p>
+              </div>
+
+              <div class="sel-block">
+                <span class="block-label">Sliders</span>
+                <div class="slider-fields">
+                  <div class="slider-field">
+                    <div class="slider-head"><span class="slider-label">Brightness</span><output class="slider-out">62%</output></div>
+                    <div class="slider-control" data-slider data-key="brightness" data-min="0" data-max="100" data-step="1" data-value="62" data-format="pct-int">
+                      <span class="slider-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sun-min"></use></svg></span>
+                      <div class="slider-track" role="slider" tabindex="0" aria-label="Brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-valuetext="62%" style="--pct:62"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
+                      <span class="slider-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sun-max"></use></svg></span>
+                    </div>
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-head"><span class="slider-label">Exposure</span><output class="slider-out">40%</output></div>
+                    <div class="slider-control" data-slider data-key="exposure" data-min="0" data-max="100" data-step="1" data-value="40" data-format="pct-int">
+                      <span class="slider-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-contrast"></use></svg></span>
+                      <div class="slider-track" role="slider" tabindex="0" aria-label="Exposure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40%" style="--pct:40"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
+                      <span class="slider-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sun-max"></use></svg></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sel-foot">
+              <div class="sel-foot-block">
+                <span class="block-label" id="copiesLbl">Stepper</span>
+                <div class="stepper-row">
+                  <div class="stepper" role="group" aria-labelledby="copiesLbl">
+                    <button type="button" class="stepper-btn" data-step="-1" aria-label="Decrease copies"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+                    <span class="stepper-divider" aria-hidden="true"></span>
+                    <button type="button" class="stepper-btn" data-step="1" aria-label="Increase copies"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+                  </div>
+                  <span class="stepper-readout">Copies <output id="stepperVal" aria-live="polite">1</output></span>
+                </div>
+              </div>
+
+              <div class="sel-foot-block">
+                <span class="block-label">Alert</span>
+                <button type="button" class="btn btn--gray btn--regular" id="alertOpen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"></use></svg>Show alert</button>
+              </div>
+            </div>
+          </section>
+
+        </div>
       </div>
-
-      <p class="fineprint"><strong>Identity</strong> is the third Glass value: no effect at all. Use it to stop a control being glass without changing layout: <code>glassEffect(isOn ? .regular : .identity)</code>.</p>
     </section>
 
-    <!-- ============ 02 LENS LAB ============ -->
-    <section class="section" id="lab">
+    <!-- ============ 02 LIQUID GLASS ============ -->
+    <section class="section" id="glass" aria-labelledby="glassTitle" tabindex="-1">
       <header class="sec-head">
-        <p class="sec-kicker">02 · Lens lab</p>
-        <h2>Lens first, not blur.</h2>
-        <p class="sec-sub">Old “glassmorphism” only blurs. Liquid Glass bends light at the rim, adds specular light and a faint colour fringe, then frosts the middle. Compare all three on the same stripes, then move the sliders. They change every glass piece on this page.</p>
+        <p class="sec-kicker">02 · Liquid Glass</p>
+        <h2 id="glassTitle">Light bends at the edge.</h2>
+        <p class="sec-sub">Three material variants sit over the same test pattern, built from the iOS 26 system colours. Each tile bends the stripes behind its rim, adds a specular ring and carries its own tint.</p>
       </header>
 
-      <p class="fallback-note" id="fallbackNote" hidden>This browser cannot bend the page behind glass (it lacks SVG backdrop filters). You are seeing the blur fallback, so the three cards below do not bend and the four material sliders are off. Use a Chromium browser (Chrome, Edge, Arc, Brave, Opera) to see the lens.</p>
+      <p class="fallback-note" id="fallbackNote" hidden>This browser cannot bend the page behind glass because it lacks SVG backdrop filters. You are seeing the blur fallback. Lens sliders are off. Use a Chromium browser to see refraction.</p>
 
-      <div class="pattern-stage lab-stage">
-        <div class="stage-band" aria-hidden="true">REFRACTION TEST · 0123456789 · SEE THE BEND · REFRACTION TEST · 0123456789</div>
+      <div class="stage glass-stage">
+        <div class="stage-band" aria-hidden="true">LIGHT · BEND · TINT · REFRACT · LIGHT · BEND · TINT · REFRACT</div>
+        <div class="material-grid">
+          <article class="material-tile" data-glass="regular">
+            <div class="tile-top"><span class="tile-tag">Regular</span><span class="tile-role">Default</span></div>
+            <h3>Soft frost. Sharp rim.</h3>
+            <p>For bars, buttons and controls that float above content.</p>
+            <dl class="tile-specs">
+              <div><dt>Frost</dt><dd>3 px</dd></div>
+              <div><dt>Saturation</dt><dd>1.6×</dd></div>
+              <div><dt>Lens</dt><dd>On</dd></div>
+            </dl>
+          </article>
 
-        <article class="lab-card force-blur">
-          <span class="chip-tag chip-tag--muted">Blur only</span>
-          <h3>The old way</h3>
-          <p>Blur and a white border. Stripes behind it turn soft, but they do not bend at the edge.</p>
-        </article>
+          <article class="material-tile" data-glass="clear">
+            <div class="tile-top"><span class="tile-tag">Clear</span><span class="tile-role">Over media</span></div>
+            <h3>Thin and bright.</h3>
+            <p>For small controls over bold photos, maps and video.</p>
+            <dl class="tile-specs">
+              <div><dt>Frost</dt><dd>0.4 px</dd></div>
+              <div><dt>Saturation</dt><dd>1.12×</dd></div>
+              <div><dt>Dimming</dt><dd>35%</dd></div>
+            </dl>
+          </article>
 
-        <article class="lab-card" data-glass="regular">
-          <span class="chip-tag">Liquid Glass</span>
-          <h3>Lens + specular</h3>
-          <p>Stripes curve around the rim, a bright specular ring catches the light, and a slight colour fringe shows at the edge.</p>
-        </article>
-
-        <article class="lab-card" data-glass="clear">
-          <span class="chip-tag">Clear</span>
-          <h3>Pure lens</h3>
-          <p>Almost no frost. The bend at the rim is stronger and the background passes straight through.</p>
-        </article>
-      </div>
-
-      <div class="panel" data-glass="regular">
-        <div class="panel-head">
-          <h3>Material controls</h3>
-          <label class="switch"><input type="checkbox" id="reduce"><span class="switch-ui" aria-hidden="true"></span>Reduce transparency</label>
-        </div>
-
-        <div class="controls-grid">
-          <label class="ctl"><span class="ctl-name">Thickness <output id="thickOut" for="thickness">1.00×</output></span><input id="thickness" type="range" min="0.4" max="1.8" step="0.05" value="1"></label>
-          <label class="ctl"><span class="ctl-name">Refraction <output id="lensOut" for="lens">1.00×</output></span><input id="lens" type="range" min="0" max="1.6" step="0.05" value="1"></label>
-          <label class="ctl"><span class="ctl-name">Chromatic split <output id="chromaOut" for="chroma">7%</output></span><input id="chroma" type="range" min="0" max="0.2" step="0.01" value="0.07"></label>
-          <label class="ctl"><span class="ctl-name">Magnify <output id="magOut" for="magnify">2.0%</output></span><input id="magnify" type="range" min="0" max="0.06" step="0.005" value="0.02"></label>
-        </div>
-
-        <div class="tint-row">
-          <span class="ctl-name">Tint colour</span>
-          <div class="swatches" id="swatches" role="group" aria-label="Tint colour">
-            <button type="button" class="swatch is-active" data-rgb="64,156,255" style="--c:#409CFF" aria-label="Blue" aria-pressed="true"></button>
-            <button type="button" class="swatch" data-rgb="168,85,247" style="--c:#A855F7" aria-label="Violet" aria-pressed="false"></button>
-            <button type="button" class="swatch" data-rgb="255,55,95" style="--c:#FF375F" aria-label="Pink" aria-pressed="false"></button>
-            <button type="button" class="swatch" data-rgb="255,159,10" style="--c:#FF9F0A" aria-label="Orange" aria-pressed="false"></button>
-            <button type="button" class="swatch" data-rgb="48,209,88" style="--c:#30D158" aria-label="Green" aria-pressed="false"></button>
-            <button type="button" class="swatch" data-rgb="64,200,224" style="--c:#40C8E0" aria-label="Teal" aria-pressed="false"></button>
-          </div>
-          <label class="ctl ctl--tint"><span class="ctl-name">Tint strength <output id="tintOut" for="tintAlpha">32%</output></span><input id="tintAlpha" type="range" min="0" max="80" step="1" value="32"></label>
-        </div>
-
-        <div class="wall-row">
-          <span class="ctl-name">Wallpaper</span>
-          <div class="chips" id="wallChips" role="group" aria-label="Wallpaper">
-            <button type="button" class="chip is-active" data-wall="aurora" aria-pressed="true">Aurora</button>
-            <button type="button" class="chip" data-wall="ocean" aria-pressed="false">Ocean</button>
-            <button type="button" class="chip" data-wall="neon" aria-pressed="false">Neon</button>
-            <button type="button" class="chip" data-wall="prism" aria-pressed="false">Prism</button>
-          </div>
+          <article class="material-tile" data-glass="tinted">
+            <div class="tile-top"><span class="tile-tag">Regular + tint</span><span class="tile-role">For meaning</span></div>
+            <h3>Colour with a job.</h3>
+            <p>Use tint for a primary action or to show state. Change it below.</p>
+            <dl class="tile-specs">
+              <div><dt>Tint</dt><dd>18%</dd></div>
+              <div><dt>Frost</dt><dd>2.5 px</dd></div>
+              <div><dt>Saturation</dt><dd>1.5×</dd></div>
+            </dl>
+          </article>
         </div>
       </div>
-    </section>
 
-    <!-- ============ 03 INTERACTIVE ============ -->
-    <section class="section" id="interactive">
-      <header class="sec-head">
-        <p class="sec-kicker">03 · Interactive</p>
-        <h2>Glass that answers your touch.</h2>
-        <p class="sec-sub">The reference describes interactive glass: it scales on press, bounces back, and responds to touch with light. That light can also spread to glass nearby. Every glass object and button on this page now runs jelly physics: it swells under your pointer, squashes on press, and wobbles back into shape. Press the controls below and move your pointer across them.</p>
-      </header>
-
-      <div class="demo-grid">
-        <div class="demo-col">
-          <span class="chip-tag">Buttons</span>
-          <h3>Press, bounce, light</h3>
-          <p class="copy-text">Each control squashes on press, springs back with a jelly wobble, and a light follows your pointer across the surface. Press one: the light also reaches glass controls near it.</p>
-          <div class="btn-row">
-            <button type="button" class="btn lg-interactive" data-glass="regular">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20z"/></svg>
-              Like
-            </button>
-            <button type="button" class="btn lg-interactive" data-glass="prominent">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
-              Save
-            </button>
-            <button type="button" class="btn btn-round lg-interactive" data-glass="clear" aria-label="Share">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>
-            </button>
-            <button type="button" class="btn btn-round lg-interactive" data-glass="regular" aria-label="Favourite">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z"/></svg>
-            </button>
+      <section class="card lens-card" aria-labelledby="lensTitle">
+        <div class="card-head">
+          <div>
+            <h3 id="lensTitle">Material controls</h3>
+            <p class="card-sub">Every slider rebuilds the lens map on all glass pieces.</p>
           </div>
+          <button type="button" class="btn btn--gray btn--small" id="resetLens"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"></use></svg>Reset</button>
         </div>
 
-        <div class="demo-col">
-          <span class="chip-tag">Controls</span>
-          <h3>Segmented control and slider</h3>
-          <p class="copy-text">The selected segment carries a brighter glass thumb. Drag the glass knob, or focus it and use your arrow keys, to set a value.</p>
-
-          <div class="segmented" id="segmented" data-glass="clear" role="group" aria-label="Time range">
-            <span class="seg-thumb" id="segThumb" aria-hidden="true"></span>
-            <button type="button" class="is-active" aria-pressed="true">Day</button>
-            <button type="button" aria-pressed="false">Week</button>
-            <button type="button" aria-pressed="false">Month</button>
+        <div class="lens-grid">
+          <div class="slider-field">
+            <div class="slider-head"><span class="slider-label">Thickness</span><output class="slider-out">1.00×</output></div>
+            <div class="slider-control" data-slider data-key="thickness" data-min="0.4" data-max="1.8" data-step="0.05" data-value="1" data-format="x">
+              <div class="slider-track" role="slider" tabindex="0" aria-label="Thickness" aria-valuemin="0.4" aria-valuemax="1.8" aria-valuenow="1" aria-valuetext="1.00×" style="--pct:42.857"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
+            </div>
           </div>
-
-          <div class="gslider">
-            <div class="gslider-head"><span class="ctl-name">Exposure</span><output id="slideOut">40%</output></div>
-            <div class="gslider-track" id="gTrack" role="slider" tabindex="0" aria-label="Exposure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
-              <span class="gslider-fill" id="gFill"></span>
-              <span class="gslider-thumb" id="gThumb"></span>
+          <div class="slider-field">
+            <div class="slider-head"><span class="slider-label">Refraction</span><output class="slider-out">1.00×</output></div>
+            <div class="slider-control" data-slider data-key="lens" data-min="0" data-max="1.6" data-step="0.05" data-value="1" data-format="x">
+              <div class="slider-track" role="slider" tabindex="0" aria-label="Refraction" aria-valuemin="0" aria-valuemax="1.6" aria-valuenow="1" aria-valuetext="1.00×" style="--pct:62.5"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
+            </div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head"><span class="slider-label">Dispersion</span><output class="slider-out">1.8%</output></div>
+            <div class="slider-control" data-slider data-key="chroma" data-min="0" data-max="0.06" data-step="0.002" data-value="0.018" data-format="pct1">
+              <div class="slider-track" role="slider" tabindex="0" aria-label="Dispersion" aria-valuemin="0" aria-valuemax="0.06" aria-valuenow="0.018" aria-valuetext="1.8%" style="--pct:30"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
+            </div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head"><span class="slider-label">Magnification</span><output class="slider-out">1.2%</output></div>
+            <div class="slider-control" data-slider data-key="magnify" data-min="0" data-max="0.06" data-step="0.005" data-value="0.012" data-format="pct1">
+              <div class="slider-track" role="slider" tabindex="0" aria-label="Magnification" aria-valuemin="0" aria-valuemax="0.06" aria-valuenow="0.012" aria-valuetext="1.2%" style="--pct:20"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
+            </div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head"><span class="slider-label">Tint strength</span><output class="slider-out">18%</output></div>
+            <div class="slider-control" data-slider data-key="tintAlpha" data-min="0" data-max="0.8" data-step="0.01" data-value="0.18" data-format="pct">
+              <div class="slider-track" role="slider" tabindex="0" aria-label="Tint strength" aria-valuemin="0" aria-valuemax="0.8" aria-valuenow="0.18" aria-valuetext="18%" style="--pct:22.5"><span class="slider-fill"></span><span class="slider-thumb"></span></div>
             </div>
           </div>
         </div>
+
+        <div class="lens-extra">
+          <div class="extra-block">
+            <span class="block-label" id="wallLbl">Wallpaper</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="wallLbl" data-segmented data-picker="wallpaper">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" role="radio" aria-checked="true" data-value="aurora" class="is-active">Aurora</button>
+              <button type="button" role="radio" aria-checked="false" data-value="ocean">Ocean</button>
+              <button type="button" role="radio" aria-checked="false" data-value="neon">Neon</button>
+              <button type="button" role="radio" aria-checked="false" data-value="prism">Prism</button>
+            </div>
+          </div>
+          <div class="extra-block">
+            <span class="block-label" id="tintLbl">Tint colour</span>
+            <div class="swatches swatches--card" role="group" aria-labelledby="tintLbl">
+              <button type="button" class="swatch-btn is-active" data-accent="blue" aria-pressed="true" aria-label="Blue" style="--sw:var(--sys-blue)"><span class="swatch-dot"></span></button>
+              <button type="button" class="swatch-btn" data-accent="purple" aria-pressed="false" aria-label="Purple" style="--sw:var(--sys-purple)"><span class="swatch-dot"></span></button>
+              <button type="button" class="swatch-btn" data-accent="pink" aria-pressed="false" aria-label="Pink" style="--sw:var(--sys-pink)"><span class="swatch-dot"></span></button>
+              <button type="button" class="swatch-btn" data-accent="orange" aria-pressed="false" aria-label="Orange" style="--sw:var(--sys-orange)"><span class="swatch-dot"></span></button>
+              <button type="button" class="swatch-btn" data-accent="green" aria-pressed="false" aria-label="Green" style="--sw:var(--sys-green)"><span class="swatch-dot"></span></button>
+              <button type="button" class="swatch-btn" data-accent="teal" aria-pressed="false" aria-label="Teal" style="--sw:var(--sys-teal)"><span class="swatch-dot"></span></button>
+            </div>
+          </div>
+          <div class="extra-note">
+            <span class="block-label">Calibration</span>
+            <p class="mini-note">Apple does not publish its shader numbers. The lens targets independent device measurements: IOR 1.5, rim band ≈ 0.47 R (R = corner radius), dispersion 0.018. <a class="text-link" href="#values">See values</a>.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ 03 TOUCH & MOTION ============ -->
+    <section class="section" id="motion" aria-labelledby="motionTitle" tabindex="-1">
+      <header class="sec-head">
+        <p class="sec-kicker">03 · Touch &amp; motion</p>
+        <h2 id="motionTitle">Press. Stretch. Settle.</h2>
+        <p class="sec-sub">Glass changes shape and keeps its material. Open the search field, spring four actions from one button, or drag a lens across the test pattern. Every piece wobbles like a soft body.</p>
+      </header>
+
+      <div class="motion-grid">
+        <div class="motion-col">
+
+          <section class="card morph-card" aria-labelledby="morphTitle">
+            <div class="card-head">
+              <div>
+                <h3 id="morphTitle">Button → search</h3>
+                <p class="card-sub">A 44 pt search field. The lens rebuilds as it grows.</p>
+              </div>
+              <span class="meta-tag">Morph</span>
+            </div>
+            <div class="morph-demo">
+              <div class="morph-search" id="morphSearch" data-glass="regular">
+                <button type="button" class="morph-toggle lg-interactive" id="morphToggle" aria-label="Open search" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg></button>
+                <input class="morph-input" id="morphInput" type="search" placeholder="Search glass, buttons, values…" aria-label="Search this page" tabindex="-1" autocomplete="off">
+                <button type="button" class="morph-close lg-interactive" id="morphClose" aria-label="Close search" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg></button>
+              </div>
+              <p class="morph-status" id="morphStatus" aria-live="polite">Open the field, type a topic and press Return.</p>
+            </div>
+          </section>
+
+          <section class="card cluster-card" aria-labelledby="clusterTitle">
+            <div class="card-head">
+              <div>
+                <h3 id="clusterTitle">One button → four actions</h3>
+                <p class="card-sub">Press plus. Four glass buttons spring out with a short delay.</p>
+              </div>
+              <span class="meta-tag">4 × 44 pt</span>
+            </div>
+            <div class="cluster-stage">
+              <div class="cluster" id="cluster">
+                <button type="button" class="btn btn--circle btn--glass-prominent cluster-toggle lg-interactive" id="clusterToggle" data-glass="prominent" aria-expanded="false" aria-label="Show actions">
+                  <svg class="ico ico-plus" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg>
+                  <svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+                </button>
+                <div class="cluster-actions">
+                  <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:0px;--ty:-82px" aria-label="Edit" aria-hidden="true" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit"></use></svg></button>
+                  <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:-82px;--ty:0px" aria-label="Favourite" aria-hidden="true" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg></button>
+                  <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:82px;--ty:0px" aria-label="Share" aria-hidden="true" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"></use></svg></button>
+                  <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:0px;--ty:82px" aria-label="Delete" aria-hidden="true" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="motion-col">
+
+          <section class="card play-card" aria-labelledby="playTitle">
+            <div class="card-head">
+              <div>
+                <h3 id="playTitle">Drag the glass</h3>
+                <p class="card-sub">Pointer or arrow keys. Held pieces squash; release makes them wobble.</p>
+              </div>
+              <span class="meta-tag">Playground</span>
+            </div>
+            <div class="stage play-stage" id="playStage">
+              <div class="stage-band stage-band--dim" aria-hidden="true">DRAG · BEND · SPRING · DRAG · BEND · SPRING</div>
+              <div class="drag-piece piece-disc lg-interactive" id="pieceDisc" data-glass="clear" tabindex="0" aria-label="Clear glass disc. Use arrow keys to move.">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+              </div>
+              <div class="drag-piece piece-pill lg-interactive" id="piecePill" data-glass="regular" tabindex="0" aria-label="Regular glass pill. Use arrow keys to move.">
+                <svg class="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg><span>Hold</span>
+              </div>
+              <div class="drag-piece piece-tile lg-interactive" id="pieceTile" data-glass="tinted" tabindex="0" aria-label="Tinted glass tile. Use arrow keys to move.">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"></use></svg>
+              </div>
+              <p class="stage-hint" aria-hidden="true">Drag · or use arrow keys</p>
+            </div>
+          </section>
+
+          <section class="card jelly-card" aria-labelledby="jellyTitle">
+            <h3 id="jellyTitle">Jelly springs</h3>
+            <p class="copy-text">Every glass piece and control sits on two damped springs: one for size and one for the squash between width and height. Area stays constant while the shape wobbles. Hover swells, press squashes, release settles. <a class="text-link" href="#controls">Reduce Motion</a> stops it.</p>
+            <div class="formula-row" aria-hidden="true">
+              <span class="formula-chip">width = s × e<sup>w</sup></span>
+              <span class="formula-chip">height = s × e<sup>−w</sup></span>
+              <span class="formula-chip">area = s²</span>
+            </div>
+          </section>
+
+        </div>
       </div>
     </section>
 
-    <!-- ============ 04 MORPHING ============ -->
-    <section class="section" id="morph">
+    <!-- ============ 04 VALUES ============ -->
+    <section class="section" id="values" aria-labelledby="valuesTitle" tabindex="-1">
       <header class="sec-head">
-        <p class="sec-kicker">04 · Morphing</p>
-        <h2>Shape-shifting glass.</h2>
-        <p class="sec-sub">Liquid Glass can change shape and keep its material. Press the search button: the glass stretches into a pill while its lens map is rebuilt as it grows. Press the plus: four actions spring out from one centre.</p>
+        <p class="sec-kicker">04 · Reference</p>
+        <h2 id="valuesTitle">Every value has a source.</h2>
+        <p class="sec-sub">Apple publishes control sizes, system colours and text styles. It does not publish the private shader numbers behind Liquid Glass. These tables keep the two apart.</p>
       </header>
 
-      <div class="demo-grid">
-        <div class="demo-col">
-          <span class="chip-tag">Morph · 1</span>
-          <h3>Button → search field</h3>
-          <p class="copy-text">Press the round button to open the field. Type in it. Press Escape, or press the ×, to close it again.</p>
-          <div class="morph-demo">
-            <div class="morph-search" id="morphSearch" data-glass="regular">
-              <button type="button" class="morph-toggle lg-interactive" id="morphToggle" aria-label="Open search" aria-expanded="false">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>
-              </button>
-              <input class="morph-input" id="morphInput" type="text" placeholder="Search the glass library" aria-label="Search" tabindex="-1" autocomplete="off">
-              <button type="button" class="morph-close" id="morphClose" aria-label="Close search" tabindex="-1">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
+      <section class="card values-card" data-tab-scope aria-labelledby="valuesTitle">
+        <div class="values-bar">
+          <div class="segmented" role="tablist" aria-label="Reference tables" data-segmented data-tabs="values">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" data-value="controls" class="is-active">Controls</button>
+            <button type="button" role="tab" id="tabColours" aria-selected="false" aria-controls="panelColours" data-value="colours" tabindex="-1">Colours</button>
+            <button type="button" role="tab" id="tabType" aria-selected="false" aria-controls="panelType" data-value="type" tabindex="-1">Type</button>
+          </div>
+          <span class="meta-tag">iOS 26.5 · UIKit probe</span>
+        </div>
+
+        <div class="value-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls" data-panel="controls" tabindex="0">
+          <div class="value-table" role="table" aria-label="Measured control values">
+            <div class="vt-row vt-head" role="row">
+              <span role="columnheader">Control</span><span role="columnheader">Measured value</span><span role="columnheader">Source</span>
             </div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Switch</span><span class="vt-value" role="cell">63 × 28 track · 37 × 24 oval knob · 2 inset · 22 travel · on green, off tertiary label</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Slider</span><span class="vt-value" role="cell">6 track · 37 × 24 white oval thumb · 34 overall height · fill = tint</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Segmented</span><span class="vt-value" role="cell">32 tall capsule · 2 inset · 28 selected thumb · 13 medium, semibold when selected</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Buttons</span><span class="vt-value" role="cell">28 (15, pad 10) · 34 (17, pad 12) · 50 (17, pad 20) · all capsules</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Extra large</span><span class="vt-value" role="cell">60 tall · 20 label · 24 padding</span><span class="vt-src" role="cell"><span class="src-tag src-tag--hig">HIG</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Grouped list</span><span class="vt-value" role="cell">26 corners · 52 rows · 15 × 16 padding · 30 icon tile · 56 separator inset</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Alert</span><span class="vt-value" role="cell">320 wide · 34 corners · 48 actions · 16 inset · 8 gap</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Tab bar</span><span class="vt-value" role="cell">62 platter · 21 inset · 4 item inset · 54 item height · 24 glyph · 10 label</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Search field</span><span class="vt-value" role="cell">44 tall capsule · text starts 39 from the leading edge</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Stepper</span><span class="vt-value" role="cell">94 × 32 capsule · ± glyphs · short centre divider</span><span class="vt-src" role="cell"><span class="src-tag src-tag--uikit">UIKit</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Glass dimming</span><span class="vt-value" role="cell">35% dark dimming layer for Clear glass over bright content</span><span class="vt-src" role="cell"><span class="src-tag src-tag--hig">HIG</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Glass spacing</span><span class="vt-value" role="cell">40 pt container spacing lets nearby glass merge</span><span class="vt-src" role="cell"><span class="src-tag src-tag--sample">SwiftUI</span></span></div>
+            <div class="vt-row" role="row"><span class="vt-name" role="cell">Glass optics</span><span class="vt-value" role="cell">IOR 1.5 · rim band ≈ 0.47 R · dispersion 0.018 · press lift +6%</span><span class="vt-src" role="cell"><span class="src-tag src-tag--measured">Measured</span></span></div>
+          </div>
+          <p class="table-note">UIKit rows come from a probe app on the iOS 26.5 SDK (iPhone 17 Pro simulator, 402 × 874 pt). HIG rows come from Apple's Human Interface Guidelines. Glass optics are independent measurements, not Apple specifications.</p>
+        </div>
+
+        <div class="value-panel" id="panelColours" role="tabpanel" aria-labelledby="tabColours" data-panel="colours" tabindex="0" hidden>
+          <div class="color-grid" role="group" aria-label="System colours">
+            <button type="button" class="color-cell" data-accent="red" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-red)"></span><span class="color-name">Red</span><span class="color-hex"><span class="hex-light">#FF383C</span><span class="hex-dark">#FF4245</span></span></button>
+            <button type="button" class="color-cell" data-accent="orange" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-orange)"></span><span class="color-name">Orange</span><span class="color-hex"><span class="hex-light">#FF8D28</span><span class="hex-dark">#FF9230</span></span></button>
+            <button type="button" class="color-cell" data-accent="yellow" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-yellow)"></span><span class="color-name">Yellow</span><span class="color-hex"><span class="hex-light">#FFCC00</span><span class="hex-dark">#FFD600</span></span></button>
+            <button type="button" class="color-cell" data-accent="green" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-green)"></span><span class="color-name">Green</span><span class="color-hex"><span class="hex-light">#34C759</span><span class="hex-dark">#30D158</span></span></button>
+            <button type="button" class="color-cell" data-accent="mint" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-mint)"></span><span class="color-name">Mint</span><span class="color-hex"><span class="hex-light">#00C8B3</span><span class="hex-dark">#00DAC3</span></span></button>
+            <button type="button" class="color-cell" data-accent="teal" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-teal)"></span><span class="color-name">Teal</span><span class="color-hex"><span class="hex-light">#00C3D0</span><span class="hex-dark">#00D2E0</span></span></button>
+            <button type="button" class="color-cell" data-accent="cyan" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-cyan)"></span><span class="color-name">Cyan</span><span class="color-hex"><span class="hex-light">#00C0E8</span><span class="hex-dark">#3CD3FE</span></span></button>
+            <button type="button" class="color-cell" data-accent="blue" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-blue)"></span><span class="color-name">Blue</span><span class="color-hex"><span class="hex-light">#0088FF</span><span class="hex-dark">#0091FF</span></span></button>
+            <button type="button" class="color-cell" data-accent="indigo" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-indigo)"></span><span class="color-name">Indigo</span><span class="color-hex"><span class="hex-light">#6155F5</span><span class="hex-dark">#6D7CFF</span></span></button>
+            <button type="button" class="color-cell" data-accent="purple" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-purple)"></span><span class="color-name">Purple</span><span class="color-hex"><span class="hex-light">#CB30E0</span><span class="hex-dark">#DB34F2</span></span></button>
+            <button type="button" class="color-cell" data-accent="pink" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-pink)"></span><span class="color-name">Pink</span><span class="color-hex"><span class="hex-light">#FF2D55</span><span class="hex-dark">#FF375F</span></span></button>
+            <button type="button" class="color-cell" data-accent="brown" aria-pressed="false"><span class="color-dot" style="--sw:var(--sys-brown)"></span><span class="color-name">Brown</span><span class="color-hex"><span class="hex-light">#AC7F5E</span><span class="hex-dark">#B78A66</span></span></button>
+          </div>
+
+          <h4 class="subhead">Semantic roles</h4>
+          <div class="role-table" role="table" aria-label="Semantic colours">
+            <div class="role-row role-head" role="row"><span role="columnheader">Role</span><span role="columnheader">Light</span><span role="columnheader">Dark</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">label</span><span class="role-val" role="cell" data-mode="Light">#000000</span><span class="role-val" role="cell" data-mode="Dark">#FFFFFF</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">label-2</span><span class="role-val" role="cell" data-mode="Light">rgb(60 60 67 / .6)</span><span class="role-val" role="cell" data-mode="Dark">rgb(235 235 245 / .6)</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">label-3</span><span class="role-val" role="cell" data-mode="Light">rgb(60 60 67 / .3)</span><span class="role-val" role="cell" data-mode="Dark">rgb(235 235 245 / .3)</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">fill</span><span class="role-val" role="cell" data-mode="Light">rgb(120 120 128 / .2)</span><span class="role-val" role="cell" data-mode="Dark">rgb(120 120 128 / .36)</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">fill-3</span><span class="role-val" role="cell" data-mode="Light">rgb(118 118 128 / .12)</span><span class="role-val" role="cell" data-mode="Dark">rgb(118 118 128 / .24)</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">grouped-background-2</span><span class="role-val" role="cell" data-mode="Light">#FFFFFF</span><span class="role-val" role="cell" data-mode="Dark">#1C1C1E</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">separator</span><span class="role-val" role="cell" data-mode="Light">rgb(60 60 67 / .29)</span><span class="role-val" role="cell" data-mode="Dark">rgb(84 84 88 / .6)</span></div>
+            <div class="role-row" role="row"><span class="role-name" role="cell">link</span><span class="role-val" role="cell" data-mode="Light">#007AFF</span><span class="role-val" role="cell" data-mode="Dark">#0984FF</span></div>
           </div>
         </div>
 
-        <div class="demo-col">
-          <span class="chip-tag">Morph · 2</span>
-          <h3>One button → four actions</h3>
-          <p class="copy-text">Press the plus button. Four glass actions spring out of the same centre, each with a small delay. Press again to pull them back in.</p>
-          <div class="morph-demo morph-demo--cluster">
-            <div class="cluster" id="cluster">
-              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:0px;--ty:-98px" aria-label="Edit">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10L4 20zM14 6.5l3.5 3.5"/></svg>
-              </button>
-              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:-98px;--ty:0px" aria-label="Favourite">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20z"/></svg>
-              </button>
-              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:98px;--ty:0px" aria-label="Share">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>
-              </button>
-              <button type="button" class="mini lg-interactive" data-glass="clear" style="--tx:0px;--ty:98px" aria-label="Delete">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
-              </button>
-              <button type="button" class="cluster-toggle btn lg-interactive" id="clusterToggle" data-glass="prominent" aria-expanded="false" aria-label="Show actions">
-                <svg class="ico ico-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                <svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-            </div>
+        <div class="value-panel" id="panelType" role="tabpanel" aria-labelledby="tabType" data-panel="type" tabindex="0" hidden>
+          <div class="type-specimen">
+            <div class="type-row"><span class="type-meta"><strong>Large Title</strong>34 / 41 · Regular</span><span class="type-sample t-large-title">Liquid Glass</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Title 1</strong>28 / 34 · Regular</span><span class="type-sample t-title-1">Liquid Glass</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Title 2</strong>22 / 28 · Regular</span><span class="type-sample t-title-2">Liquid Glass</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Title 3</strong>20 / 25 · Regular</span><span class="type-sample t-title-3">Liquid Glass</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Headline</strong>17 / 22 · Semibold</span><span class="type-sample t-headline">Liquid Glass</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Body</strong>17 / 22 · Regular</span><span class="type-sample t-body">Liquid Glass bends light at the edge.</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Callout</strong>16 / 21 · Regular</span><span class="type-sample t-callout">Liquid Glass bends light at the edge.</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Subheadline</strong>15 / 20 · Regular</span><span class="type-sample t-subheadline">Liquid Glass bends light at the edge.</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Footnote</strong>13 / 18 · Regular</span><span class="type-sample t-footnote">Liquid Glass bends light at the edge.</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Caption 1</strong>12 / 16 · Regular</span><span class="type-sample t-caption-1">Liquid Glass bends light at the edge.</span></div>
+            <div class="type-row"><span class="type-meta"><strong>Caption 2</strong>11 / 13 · Regular</span><span class="type-sample t-caption-2">Liquid Glass bends light at the edge.</span></div>
           </div>
+          <p class="table-note">Default weights shown. When emphasized: Large Title, Title 1 and Title 2 use Bold (700); Title 3, Headline and the smaller styles use Semibold (600).</p>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ 05 PLAYGROUND ============ -->
-    <section class="section" id="playground">
-      <header class="sec-head">
-        <p class="sec-kicker">05 · Playground</p>
-        <h2>Drag the glass.</h2>
-        <p class="sec-sub">Three pieces on a test pattern: a clear lens, a regular pill and a tinted tile. Drag them with a pointer, or focus one and use the arrow keys. Each piece squashes while held and wobbles on release. The sliders in the Lens section reshape every piece at once.</p>
-      </header>
-
-      <div class="pattern-stage play-stage" id="playStage">
-        <div class="stage-band" aria-hidden="true">LIQUID GLASS · LENSING · 0123456789 · SPECULAR · LIQUID GLASS · 0123456789</div>
-
-        <div class="drag-piece lens-disc lg-interactive" id="lensDisc" data-glass="clear" tabindex="0" aria-label="Draggable clear lens. Use arrow keys to move it.">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
-        </div>
-        <div class="drag-piece pill-disc lg-interactive" id="pillDisc" data-glass="regular" tabindex="0" aria-label="Draggable regular glass pill. Use arrow keys to move it.">
-          <svg class="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Play</span>
-        </div>
-        <div class="drag-piece tile-disc lg-interactive" id="tileDisc" data-glass="tinted" tabindex="0" aria-label="Draggable tinted glass tile. Use arrow keys to move it.">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z"/></svg>
-        </div>
-
-        <p class="stage-hint">Drag · or use arrow keys</p>
-      </div>
-    </section>
-
-    <!-- ============ 06 RULES ============ -->
-    <section class="section" id="guide">
-      <header class="sec-head">
-        <p class="sec-kicker">06 · Rules</p>
-        <h2>What the reference says.</h2>
-        <p class="sec-sub">Liquid Glass is not a decoration. The reference is strict about where it belongs. These rules come straight from it.</p>
-      </header>
-
-      <blockquote class="quote" data-glass="clear">
-        “Liquid Glass is best reserved for the navigation layer that floats above the content of your app.”
-        <cite>— Apple's guidance, quoted in LiquidGlassReference</cite>
-      </blockquote>
-
-      <div class="variant-grid variant-grid--2">
-        <article class="panel" data-glass="regular">
-          <span class="chip-tag">Do</span>
-          <ul class="rules rules--do">
-            <li>Reserve glass for the navigation layer: toolbars, tab bars, floating buttons and sheets.</li>
-            <li>Start with <strong>Regular</strong> for almost everything.</li>
-            <li>Use <strong>Clear</strong> only over rich media with bold, bright content above it.</li>
-            <li>Tint for meaning: a primary action or a state.</li>
-            <li>Keep glass controls near each other in one stage so they share the backdrop.</li>
-            <li>Let the system handle Reduce Transparency, Increase Contrast and Reduce Motion.</li>
-          </ul>
-        </article>
-
-        <article class="panel" data-glass="clear">
-          <span class="chip-tag chip-tag--warn">Avoid</span>
-          <ul class="rules rules--dont">
-            <li>Never put glass on the content layer: lists, tables, media.</li>
-            <li>No glass on glass. Stacked layers blur the hierarchy.</li>
-            <li>Do not tint every control.</li>
-            <li>Do not run endless motion behind glass. Let it rest.</li>
-            <li>Do not drop glass on a busy backdrop without dimming or contrast.</li>
-            <li>Do not override the user's accessibility settings.</li>
-          </ul>
-        </article>
-      </div>
+      </section>
     </section>
   </main>
 
   <footer class="footer">
-    <p class="footer-title">Liquid Glass Web Lab</p>
-    <p>A web imitation of Apple's iOS 26 material, built on the notes in <a href="https://github.com/conorluddy/LiquidGlassReference" target="_blank" rel="noopener">conorluddy/LiquidGlassReference</a>. It does not use the real SwiftUI API.</p>
-    <p class="footer-meta">Lens engine: SVG feDisplacementMap + backdrop-filter · Best in Chromium browsers · Source on <a href="https://github.com/thepeakvuguy/liquid" target="_blank" rel="noopener">GitHub</a></p>
+    <p class="footer-title">Liquid Glass · System Lab</p>
+    <p>An independent web recreation of Apple's iOS 26 design. Not affiliated with or endorsed by Apple. UIKit measurements from <a href="https://github.com/STiXzoOR/applecn" target="_blank" rel="noopener">applecn</a>, Liquid Glass measurements from <a href="https://github.com/shayann07/liquidglass" target="_blank" rel="noopener">liquidglass</a>, guidance from Apple's <a href="https://developer.apple.com/design/human-interface-guidelines/materials" target="_blank" rel="noopener">Human Interface Guidelines</a>.</p>
+    <p class="footer-meta">No libraries · No build step · SVG lens + spring physics · Source on <a href="https://github.com/thepeakvuguy/liquid" target="_blank" rel="noopener">GitHub</a></p>
   </footer>
 
-  <!-- Bottom tab bar -->
-  <nav class="dock" data-glass="regular" aria-label="Sections">
-    <a class="dock-item" href="#variants" data-target="variants">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4.5-8 4.5-8-4.5L12 4zM4 13l8 4.5 8-4.55M4 17.5l8 4.5 8-4.5"/></svg>
-      <span>Variants</span>
-    </a>
-    <a class="dock-item" href="#lab" data-target="lab">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-      <span>Lens</span>
-    </a>
-    <a class="dock-item" href="#interactive" data-target="interactive">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.2a1.5 1.5 0 0 1 3 0V12m0-.8a1.5 1.5 0 0 1 3 0v4.3c0 3.3-2.2 6-5.5 6h-1.4c-1.9 0-3.4-1-4.4-2.6l-2-3.3a1.5 1.5 0 0 1 2.3-1.9L9 14.6"/></svg>
-      <span>Touch</span>
-    </a>
-    <a class="dock-item" href="#morph" data-target="morph">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg>
-      <span>Morph</span>
-    </a>
-    <a class="dock-item" href="#playground" data-target="playground">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l-2 3 2 3M9 5l3-2 3 2M19 9l2 3-2 3M15 19l-3 2-3-2M2 12h20M12 2v20"/></svg>
-      <span>Play</span>
-    </a>
-    <a class="dock-item" href="#guide" data-target="guide">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>Rules</span>
-    </a>
-  </nav>
+  <!-- Floating tab bar · 62 pt platter, 54 pt items, separate search circle -->
+  <div class="dock" id="dock">
+    <nav class="tabbar" data-glass="regular" aria-label="Sections">
+      <a class="tab-item" href="#controls" data-target="controls">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        <span>Controls</span>
+      </a>
+      <a class="tab-item" href="#glass" data-target="glass">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"></use></svg>
+        <span>Glass</span>
+      </a>
+      <a class="tab-item" href="#motion" data-target="motion">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+        <span>Motion</span>
+      </a>
+      <a class="tab-item" href="#values" data-target="values">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ruler"></use></svg>
+        <span>Values</span>
+      </a>
+    </nav>
+    <button type="button" class="tab-search-btn lg-interactive" id="tabSearchBtn" data-glass="regular" aria-label="Search this page" aria-expanded="false" aria-controls="tabSearchBar">
+      <svg class="ico ico-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
+      <svg class="ico ico-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+
+  <form class="tab-search-bar" id="tabSearchBar" role="search" data-glass="regular" data-jelly="no-entrance" hidden>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
+    <input id="tabSearchInput" type="search" placeholder="Jump to: switches, sliders, glass, values…" aria-label="Jump to a section" autocomplete="off">
+    <button type="submit" class="btn btn--tinted btn--small">Go</button>
+  </form>
+  <p class="sr-only" id="tabSearchStatus" aria-live="polite"></p>
+
+  <!-- Alert · 320 pt glass card, 34 pt corners, 48 pt capsule actions -->
+  <dialog class="alert-layer" id="alertDemo" aria-labelledby="alertTitle" aria-describedby="alertDesc">
+    <div class="alert" id="alertCard" data-glass="regular" data-jelly="no-entrance">
+      <h2 class="alert-title" id="alertTitle">Delete this note?</h2>
+      <p class="alert-msg" id="alertDesc">This action cannot be undone.</p>
+      <div class="alert-actions">
+        <button type="button" class="alert-btn" data-alert-close>Cancel</button>
+        <button type="button" class="alert-btn alert-btn--delete alert-btn--preferred" data-alert-close>Delete</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="lens.js"></script>
   <script src="jelly.js"></script>

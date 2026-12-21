@@ -1,18 +1,20 @@
-/* Liquid Glass · Web Lab — jelly motion engine
-   Every glass object (and the small controls around it) sits on two damped
-   springs: one for its overall size and one for the squash between width and
-   height. Width and height keep a constant area, so an object bulges like a
-   soft body instead of just zooming.
-   Exposes window.Jelly = { scan, attach, poke }. */
+/* Liquid Glass · System Lab — jelly motion engine
+   Every glass object and control sits on two damped springs: one for overall
+   size and one for the squash between width and height. Width = s * e^w and
+   height = s / e^w, so the area s^2 stays constant while the shape wobbles.
+   Exposes window.Jelly = { scan, attach, poke, setForcedReduced, isReduced }. */
 (function () {
   "use strict";
 
   var KS = 230, CS = 11;    // size spring: stiffness, damping
   var KW = 330, CW = 10;    // wobble spring: stiffness, damping
-  var HOVER = 0.04;         // swell at rest under the pointer
+  var HOVER = 0.04;         // swell under the pointer
   var PRESS = 0.08;         // squash while held
   var STEP = 1 / 120;
-  var SELECTOR = "[data-glass], .force-blur, .eyebrow, .brand, .top-link, .segmented button, .chip, .swatch, .gslider-thumb, .switch, .dock-item, .morph-close, .seg-thumb";
+  var SELECTOR = "[data-glass], .btn, .bar-btn, .brand, .swatch-btn, .color-cell, " +
+    ".segmented button, .switch, .stepper-btn, .tab-item, .tab-search-btn, .alert-btn, " +
+    ".morph-toggle, .morph-close, .cluster-toggle, .mini, .seg-thumb, .slider-thumb";
+  var MANUAL = ".seg-thumb, .slider-thumb";
 
   var items = new Map();
   var active = new Set();
@@ -20,7 +22,9 @@
   var rafId = 0;
   var lastTime = 0;
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  var reduced = !!(reduceQuery && reduceQuery.matches);
+  var osReduced = !!(reduceQuery && reduceQuery.matches);
+  var forcedReduced = false;
+  var reduced = osReduced || forcedReduced;
 
   function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
 
@@ -108,11 +112,11 @@
   }
 
   /* Ignore presses and keyboard clicks aimed at a control inside a larger
-     glass surface (a slider inside a panel, an item inside the dock, and so on). */
+     glass surface (a button inside a glass card, a tab inside the tab bar). */
   function ownsEvent(el, ev) {
     var t = ev.target;
     if (!t || t === el) return true;
-    var act = t.closest ? t.closest("input, button, a, label, [role='slider'], [tabindex]") : null;
+    var act = t.closest ? t.closest("input, button, a, label, [role='slider'], [role='switch'], [tabindex]") : null;
     return !(act && act !== el && el.contains(act));
   }
 
@@ -126,7 +130,7 @@
   }
 
   function onEnter(ev) {
-    if (reduced || ev.pointerType === "touch") return;
+    if (reduced || ev.pointerType === "touch" || this.disabled) return;
     var it = getItem(this);
     it.e = energyFor(this);
     it.hovered = true;
@@ -136,8 +140,9 @@
   }
 
   function onLeave(ev) {
-    if (reduced || ev.pointerType === "touch") return;
+    if (reduced || ev.pointerType === "touch" || this.disabled) return;
     var it = getItem(this);
+    if (!it.hovered) return;
     it.e = energyFor(this);
     it.hovered = false;
     if (!it.isPressed) it.vw -= 0.3 * it.e;
@@ -145,15 +150,14 @@
   }
 
   function onDown(ev) {
-    if (reduced || !ownsEvent(this, ev)) return;
+    if (reduced || this.disabled || !ownsEvent(this, ev)) return;
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
     var it = getItem(this);
     it.e = energyFor(this);
     it.isPressed = true;
     pressed.add(it);
-    /* A press squashes the object under the pointer. Keep the click target
-       until the pointer leaves the original bounds by a clear margin, so an
-       edge click still lands and dragging off still cancels it. */
+    /* Keep the click target until the pointer leaves the original bounds by a
+       clear margin, so an edge click still lands and dragging off cancels it. */
     if (ev.pointerId != null && this.matches && this.matches("button, a, label")) {
       it.pid = ev.pointerId;
       it.rect = this.getBoundingClientRect();
@@ -192,7 +196,7 @@
 
   /* One damped bounce: a size pulse plus a squash/stretch wobble. */
   function poke(el, dir) {
-    if (!el || !items.has(el) || reduced) return;
+    if (!el || !items.has(el) || reduced || el.disabled) return;
     var it = items.get(el);
     it.e = energyFor(el);
     if (dir === 1 || dir === -1) it.dir = dir;
@@ -214,12 +218,12 @@
   }
 
   function onClick(ev) {
-    if (reduced || ev.detail !== 0 || !ownsEvent(this, ev)) return;
+    if (reduced || ev.detail !== 0 || this.disabled || !ownsEvent(this, ev)) return;
     poke(this);
   }
 
   function onFocus() {
-    if (reduced || !this.matches || !this.matches(":focus-visible")) return;
+    if (reduced || this.disabled || !this.matches || !this.matches(":focus-visible")) return;
     var it = getItem(this);
     it.e = energyFor(this);
     it.focused = true;
@@ -270,17 +274,18 @@
   function scan() {
     Array.prototype.slice.call(document.querySelectorAll(SELECTOR)).forEach(function (el) {
       if (items.has(el)) return;
-      var manual = el.matches(".seg-thumb");
+      /* Alerts keep their exact 320 pt frame; only their buttons wobble. */
+      if (el.matches(".alert")) return;
+      var manual = el.matches(MANUAL);
+      var calm = el.dataset.jelly === "no-entrance";
       attach(el, {
         manual: manual,
-        entrance: !manual && !el.matches(".mini, .morph-close")
+        entrance: !manual && !calm && !el.matches(".mini, .morph-close, .morph-toggle")
       });
     });
   }
 
-  function onReduceChange(ev) {
-    reduced = ev.matches;
-    if (!reduced) return;
+  function stopAll() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
     active.clear();
@@ -291,6 +296,16 @@
       it.hovered = false; it.focused = false; it.isPressed = false;
       it.el.style.removeProperty("scale");
     });
+  }
+
+  function refreshReduced() {
+    reduced = osReduced || forcedReduced;
+    if (reduced) stopAll();
+  }
+
+  function onReduceChange(ev) {
+    osReduced = ev.matches;
+    refreshReduced();
   }
 
   window.addEventListener("pointerup", releaseAll, true);
@@ -304,7 +319,12 @@
   window.Jelly = {
     scan: scan,
     attach: attach,
-    poke: poke
+    poke: poke,
+    setForcedReduced: function (flag) {
+      forcedReduced = !!flag;
+      refreshReduced();
+    },
+    isReduced: function () { return reduced; }
   };
 
   scan();

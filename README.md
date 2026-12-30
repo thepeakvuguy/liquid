@@ -13,8 +13,8 @@ Open `index.html` in a browser, or host the folder as a static site (GitHub Page
 
 ## Exact values
 
-- **Apple sources:** iOS 26.5 UIKit probe values and app tokens from [applecn](https://github.com/STiXzoOR/applecn) (MIT), Apple Human Interface Guidelines for materials, controls, colour and typography, including increased-contrast system colours.
-- **Glass optics:** Apple does not publish its private Liquid Glass shader numbers. The lens targets independent device measurements from [shayann07/liquidglass](https://github.com/shayann07/liquidglass): rim band about 0.47 × corner radius, dispersion 0.018, a rim displacement estimated for a glass slab with IOR 1.5, and a press lift of +6%. The page labels these as measured, not as Apple specifications.
+- **Apple sources:** iOS 26.5 UIKit probe values and app tokens from applecn (MIT), Apple Human Interface Guidelines for materials, controls, colour and typography, including increased-contrast system colours.
+- **Glass optics:** Apple does not publish its private Liquid Glass shader numbers. The lens targets independent device measurements from shayann07/liquidglass: rim band about 0.47 × corner radius, dispersion 0.018, a rim displacement estimated for a glass slab with IOR 1.5, and a press lift of +6%. The page labels these as measured, not as Apple specifications.
 
 ## How the lens works
 
